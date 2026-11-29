@@ -9,12 +9,13 @@
     const cards=[...grid.querySelectorAll('.news-card')];
     cards.forEach((card,i)=>{
       const n=items[i];
-      if(!n||card.dataset.newsLinked==='1')return;
+      if(!n||card.dataset.newsLinked==='1'||card.closest('a'))return;
       card.dataset.newsLinked='1';
       const lang=localStorage.getItem('siteLang')||'tr';
       const title=lang==='tr'?(n.title_tr||''):(n.title_en||n.title_tr||'');
       const body=lang==='tr'?(n.body_tr||''):(n.body_en||n.body_tr||'');
-      const href=`news.html?id=${encodeURIComponent(n.id)}`;
+      if(!window.KH_NEWS_SHARE?.isId(n.id))return;
+      const href=window.KH_NEWS_SHARE.resolve(n,lang,window.KH_NEWS_INDEX||[]);
       const img=card.querySelector('.news-image');
       const h3=card.querySelector('h3');
       const p=card.querySelector('p');

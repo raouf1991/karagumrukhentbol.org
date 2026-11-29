@@ -1,0 +1,11 @@
+{
+  "name": "karagumruk-news-tools",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "generate:news": "node scripts/generate-news-pages.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6"
+  }
+}

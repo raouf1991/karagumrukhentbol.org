@@ -5,23 +5,42 @@ on:
   push:
     branches: [main]
     paths:
-      - 'scripts/generate-news-pages.mjs'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'news-share.js'
+      - 'news-preview.js'
+      - 'news.html'
+      - 'admin.js'
+      - 'cloudflare-news-share-worker.js'
+      - 'package*.json'
       - '.github/workflows/generate-news-pages.yml'
   schedule:
     - cron: '*/10 * * * *'
 
 permissions:
   contents: write
+  pages: write
+
+concurrency:
+  group: generate-static-news
+  cancel-in-progress: false
 
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
       - run: node scripts/generate-news-pages.mjs
+      - run: node scripts/verify-news.mjs
       - name: Commit generated pages and sitemap
         run: |
           git config user.name "github-actions[bot]"
@@ -33,3 +52,9 @@ jobs:
             git commit -m "Update static news pages and sitemap"
             git push
           fi
+      # Pushes made by GITHUB_TOKEN do not trigger the normal Pages build.
+      # Request the existing branch-based Pages build; do not change hosting.
+      - name: Publish latest news with the existing Pages configuration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

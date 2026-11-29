@@ -7,38 +7,72 @@ const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => (
 }[char]));
 
 function plainText(value = '') {
-  return String(value).replace(/\s+/g, ' ').trim();
+  return String(value).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function revision(news) {
+  const value = JSON.stringify(['title_tr','title_en','body_tr','body_en','image_url','published_at','created_at'].map(k => news[k] || ''));
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+async function previewImage(news) {
+  try {
+    const response = await fetch(`${SITE_URL}/news/index.json`, { signal: AbortSignal.timeout(5000), cf: {cacheTtl: 60} });
+    if (response.ok) {
+      const entries = await response.json();
+      const entry = entries.find(row => row.id === news.id && row.image_url === news.image_url);
+      if (entry?.preview_url?.startsWith(`${SITE_URL}/news/previews/`) && entry.preview_url.endsWith('.jpg')) return entry.preview_url;
+    }
+  } catch (_) {}
+  const prefix = `${SUPABASE_URL}/storage/v1/object/public/site-media/news/`;
+  if (news.image_url?.startsWith(prefix)) {
+    try {
+      const preview = news.image_url + '.preview.jpg';
+      const result = await fetch(preview, {method:'HEAD', signal:AbortSignal.timeout(5000)});
+      if(result.ok && result.headers.get('content-type')?.startsWith('image/jpeg')) return preview;
+    } catch (_) {}
+  }
+  return news.image_url || `${SITE_URL}/assets/club-logo.png`;
+}
+function failure(message, status) {
+  return new Response(message, {status, headers:{'cache-control':'no-store','content-type':'text/plain; charset=utf-8'}});
 }
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    if (!['/share/news', '/share/news/', '/news.html'].includes(url.pathname)) return fetch(request);
+    if (!['GET','HEAD'].includes(request.method)) return failure('Method not allowed.',405);
     const id = url.searchParams.get('id');
+    if(!id && url.pathname === '/news.html') return fetch(request);
     const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'tr';
 
-    if (!id) return new Response('News id is required.', { status: 400 });
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '')) return failure('Invalid news id.',400);
 
     const apiUrl = `${SUPABASE_URL}/rest/v1/news?id=eq.${encodeURIComponent(id)}&published=eq.true&select=*`;
-    const response = await fetch(apiUrl, {
+    let response;
+    try { response = await fetch(apiUrl, {
       headers: {
         apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         Accept: 'application/json'
       },
-      cf: { cacheTtl: 300, cacheEverything: true }
-    });
+      signal: AbortSignal.timeout(10000),
+      cf: { cacheTtl: 0 }
+    }); } catch (_) { return failure('News could not be loaded.',502); }
 
-    if (!response.ok) return new Response('News could not be loaded.', { status: 502 });
-    const rows = await response.json();
+    if (!response.ok) return failure('News could not be loaded.',502);
+    let rows;try{rows=await response.json();}catch(_){return failure('Invalid news response.',502);}
     const news = rows?.[0];
-    if (!news) return new Response('News not found.', { status: 404 });
+    if (!news) return failure('News not found.',404);
 
     const title = lang === 'en' ? (news.title_en || news.title_tr || '') : (news.title_tr || news.title_en || '');
     const body = lang === 'en' ? (news.body_en || news.body_tr || '') : (news.body_tr || news.body_en || '');
-    const description = plainText(body).slice(0, 190) || 'Karagümrük Hentbol Spor Kulübü haberleri';
-    const image = news.image_url || `${SITE_URL}/assets/club-logo.png`;
-    const articleUrl = `${SITE_URL}/news.html?id=${encodeURIComponent(id)}`;
-    const shareUrl = `${SITE_URL}/share/news?id=${encodeURIComponent(id)}&lang=${lang}`;
+    const description = plainText(body).slice(0, 190) || (lang === 'tr' ? 'Karagümrük Hentbol Spor Kulübü haberleri' : 'News from Karagümrük Handball Club');
+    const image = await previewImage(news);
+    const jpeg = image.includes('/news/previews/') || image.endsWith('.preview.jpg');
+    const articleUrl = `${SITE_URL}/news.html?id=${encodeURIComponent(id)}&lang=${lang}`;
+    const shareUrl = `${SITE_URL}/share/news?id=${encodeURIComponent(id)}&lang=${lang}&v=${revision(news)}`;
 
     const html = `<!doctype html>
 <html lang="${lang}">
@@ -47,13 +81,15 @@ export default {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)} | Karagümrük Hentbol</title>
 <meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${escapeHtml(articleUrl)}">
+<link rel="canonical" href="${escapeHtml(shareUrl)}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Karagümrük Hentbol Spor Kulübü">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:image" content="${escapeHtml(image)}">
 <meta property="og:image:secure_url" content="${escapeHtml(image)}">
+<meta property="og:image:alt" content="${escapeHtml(title)}">
+${jpeg ? '<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ''}
 <meta property="og:url" content="${escapeHtml(shareUrl)}">
 <meta property="og:locale" content="${lang === 'tr' ? 'tr_TR' : 'en_GB'}">
 <meta name="twitter:card" content="summary_large_image">
@@ -68,10 +104,27 @@ export default {
 </body>
 </html>`;
 
-    return new Response(html, {
+    if(url.pathname === '/news.html') {
+      // On a route, fetch(request) goes to the existing GitHub Pages origin.
+      const origin = await fetch(request);
+      if(!origin.ok || !origin.headers.get('content-type')?.includes('text/html')) return origin;
+      const properties = {'og:type':'article','og:title':title,'og:description':description,'og:url':shareUrl,'og:image':image,'og:image:alt':title,'og:locale':lang==='tr'?'tr_TR':'en_GB'};
+      const names = {'description':description,'twitter:title':title,'twitter:description':description,'twitter:image':image};
+      const rewritten = new HTMLRewriter()
+        .on('html',{element(e){e.setAttribute('lang',lang);}})
+        .on('title',{element(e){e.setInnerContent(title+' | Karagümrük Hentbol');}})
+        .on('meta',{element(e){const v=properties[e.getAttribute('property')]??names[e.getAttribute('name')];if(v!==undefined)e.setAttribute('content',v);}})
+        .on('link[rel="canonical"]',{element(e){e.setAttribute('href',shareUrl);}})
+        .transform(origin);
+      const result = new Response(request.method==='HEAD'?null:rewritten.body, rewritten);
+      result.headers.set('cache-control','public, max-age=60');
+      result.headers.delete('etag');result.headers.delete('content-length');
+      return result;
+    }
+    return new Response(request.method==='HEAD'?null:html, {
       headers: {
         'content-type': 'text/html; charset=UTF-8',
-        'cache-control': 'public, max-age=300'
+        'cache-control': 'public, max-age=60'
       }
     });
   }

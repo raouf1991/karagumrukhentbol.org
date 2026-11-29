@@ -66,12 +66,12 @@ if (isMainAdmin) {
     document.head.appendChild(ticketUpgradeScript);
 
     const newsUpgradeScript = document.createElement('script');
-    newsUpgradeScript.src = 'news-upgrade.js?v=20260722-1';
+    newsUpgradeScript.src = 'news-upgrade.js?v=20261128-1';
     newsUpgradeScript.defer = true;
     document.head.appendChild(newsUpgradeScript);
 
     const staticNewsLinksScript = document.createElement('script');
-    staticNewsLinksScript.src = 'static-news-links.js?v=20260722-1';
+    staticNewsLinksScript.src = 'static-news-links.js?v=20261128-1';
     staticNewsLinksScript.defer = true;
     document.head.appendChild(staticNewsLinksScript);
   }
