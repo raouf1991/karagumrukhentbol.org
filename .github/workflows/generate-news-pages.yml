@@ -1,4 +1,4 @@
-name: Generate static news pages
+name: Generate news and product previews
 
 on:
   workflow_dispatch:
@@ -7,6 +7,9 @@ on:
     paths:
       - 'scripts/**'
       - 'tests/**'
+      - 'product-share.js'
+      - 'store.html'
+      - 'store-order-email.js'
       - 'news-share.js'
       - 'news-preview.js'
       - 'news.html'
@@ -41,15 +44,17 @@ jobs:
       - run: npm test
       - run: node scripts/generate-news-pages.mjs
       - run: node scripts/verify-news.mjs
+      - run: node scripts/generate-product-pages.mjs
+      - run: node scripts/verify-products.mjs
       - name: Commit generated pages and sitemap
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news sitemap.xml
+          git add news products sitemap.xml
           if git diff --cached --quiet; then
             echo "No SEO page changes"
           else
-            git commit -m "Update static news pages and sitemap"
+            git commit -m "Update news and product pages and sitemap"
             git push
           fi
       # Pushes made by GITHUB_TOKEN do not trigger the normal Pages build.
