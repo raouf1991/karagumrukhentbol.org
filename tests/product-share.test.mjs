@@ -32,3 +32,19 @@ test('new product generation is deterministic and failures preserve published ou
  t.mock.method(globalThis,'fetch',async url=>String(url).includes('/rest/v1/')?Response.json(active?[p]:[]):new Response(bad?'bad':image,{headers:{'content-type':'image/png'}}));
  try{process.chdir(tmp);await fs.writeFile('store.html',template);await fs.writeFile('sitemap.xml','<urlset><url><loc>https://karagumrukhentbol.org/news/test.html</loc></url></urlset>');await generate();const first=await fs.readFile('products/index.json','utf8'),site=await fs.readFile('sitemap.xml','utf8');assert.ok(site.includes('/news/test.html'));await generate();assert.equal(await fs.readFile('products/index.json','utf8'),first);assert.equal(await fs.readFile('sitemap.xml','utf8'),site);bad=true;await assert.rejects(generate);assert.equal(await fs.readFile('products/index.json','utf8'),first);active=false;await generate();assert.match(await fs.readFile(`products/${p.id}.tr.html`,'utf8'),/noindex/);assert.deepEqual(JSON.parse(await fs.readFile('products/index.json','utf8')),[])}finally{process.chdir(cwd);await fs.rm(tmp,{recursive:true,force:true})}
 });
+
+test('pending and stale products never expose generic links through share controls',()=>{
+ for(const index of [[],[{id:p.id,revision:'stale'}]]){
+  const actions=share.actions(p,'tr',index);assert.ok(actions.includes('hazırlanıyor'));assert.ok(!actions.includes('wa.me'));assert.ok(!actions.includes('facebook.com'));assert.ok(!actions.includes('data-copy-product'));
+  const card=share.card(p,'tr',index);assert.ok(card.includes('data-add='));assert.ok(card.includes('data-size='));
+ }
+ const actions=share.actions(p,'en',[{id:p.id,revision:share.revision(p)}]);assert.ok(actions.includes(encodeURIComponent(share.staticUrl(p,'en'))));assert.ok(!actions.includes('store.html'));
+});
+
+test('pending preview refresh unlocks sharing without replacing size or cart controls',async()=>{
+ const nodes=new Map(),node=k=>{if(!nodes.has(k))nodes.set(k,{innerHTML:'',value:'',textContent:'',style:{},classList:{add(){},remove(){}},prepend(){}});return nodes.get(k)};
+ const sharing={dataset:{productSharing:p.id},innerHTML:share.actions(p,'tr',[])},query={select(){return this},eq(){return this},order(){return this},then(resolve){resolve({data:[p]})}};
+ let ready=false;const timers=[];
+ const context={URLSearchParams,AbortSignal,location:{search:''},localStorage:{getItem:()=>null,setItem(){}},document:{body:{dataset:{}},documentElement:{lang:'tr'},querySelector:node,querySelectorAll:s=>s==='[data-product-sharing]'?[sharing]:[],createElement:()=>node('back')},window:{KH_SUPABASE:{},KH_PRODUCT_SHARE:share,supabase:{createClient:()=>({from:()=>query})}},fetch:async()=>({ok:true,json:async()=>ready?[{id:p.id,revision:share.revision(p)}]:[]}),setTimeout:fn=>timers.push(fn),console};
+ vm.runInNewContext(script,context);await new Promise(r=>setTimeout(r,20));assert.equal(timers.length,1);const before=node('#products').innerHTML;node('[data-size]').value='M';ready=true;await timers.shift()();assert.ok(sharing.innerHTML.includes('data-copy-product'));assert.equal(node('#products').innerHTML,before);assert.equal(node('[data-size]').value,'M');assert.equal(timers.length,0);
+});
