@@ -8,6 +8,8 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - 'product-share.js'
+      - 'product-gallery.js'
+      - 'product-gallery.css'
       - 'store.html'
       - 'store-order-email.js'
       - 'news-share.js'

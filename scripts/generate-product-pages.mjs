@@ -1,13 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import '../product-gallery.js';
 import '../product-share.js';
 import {makePreview,previewName,fetchImage} from './news-images.mjs';
 export const share=globalThis.KH_PRODUCT_SHARE;
 export async function getProducts(){
  const products=[];
  for(let offset=0;;offset+=500){
-  const r=await fetch(`https://ukhnlbqjmulasfvgiqgn.supabase.co/rest/v1/store_products?active=eq.true&select=id,name_tr,name_en,description_tr,description_en,category,price,sale_price,image_url,sizes,colors,stock,active,created_at,updated_at&order=id.asc&limit=500&offset=${offset}`,{headers:{apikey:'sb_publishable_nJDc_QBLF2IIr_we4PDJPQ_64YuLovu'},signal:AbortSignal.timeout(20000)});
+  const r=await fetch(`https://ukhnlbqjmulasfvgiqgn.supabase.co/rest/v1/store_products?active=eq.true&select=id,name_tr,name_en,description_tr,description_en,category,price,sale_price,image_url,image_urls,sizes,colors,stock,active,created_at,updated_at&order=id.asc&limit=500&offset=${offset}`,{headers:{apikey:'sb_publishable_nJDc_QBLF2IIr_we4PDJPQ_64YuLovu'},signal:AbortSignal.timeout(20000)});
   if(!r.ok)throw new Error(`Product query failed: ${r.status}`);
   const rows=await r.json();if(!Array.isArray(rows)||rows.some(p=>!share.isId(p.id)))throw new Error('Invalid products response');
   products.push(...rows);if(rows.length<500)return products;

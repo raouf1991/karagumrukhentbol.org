@@ -1,0 +1,13 @@
+# Multiple product images
+
+Each product supports up to eight images. `image_url` remains the primary image used by existing cards, carts and social previews. The new `image_urls text[] NOT NULL DEFAULT '{}'` column stores additional images in order. Existing products need no conversion. The existing table RLS policies and Storage upload permissions are unchanged.
+
+In `/admin-store.html`, edit a product, choose one or several JPEG/PNG/WebP files (maximum 5 MB each), then use **Ana görsel**, arrows or **Kaldır** to choose the primary, reorder or remove images from the gallery. Save commits the image URLs with the other product fields. Removing an image only removes its association; Storage files are retained. Cancelling discards unsaved selections. Uploads use the existing admin client and upload path; if an upload fails, no product update is submitted, and successful uploads in that form are reused on retry.
+
+Store and generated TR/EN product pages render thumbnails and an enlarged image dialog with previous/next buttons, arrow keys, Escape and swipe navigation. Single-image products still offer enlargement. Product and thumbnail images use `object-fit: contain` and never crop the source. Additional photos do not change the social-preview revision; changing the primary does, using the existing scheduled generator. The normal browser store loads all gallery images from current product data.
+
+Validation: `npm test` covers normalization/escaping, thumbnails, modal navigation and focus, batch file validation, reorder/remove, retry after partial failure, and the admin submit integration with mocked Storage/database requests. `node scripts/verify-products.mjs --live` checks production metadata and image downloads. Browser checks cover the live single-image product and enlargement. No fabricated product photos or test orders are added to production.
+
+Backup branch: `backup/product-gallery-20261202`, before commit `1348021dec8b11abaff40dce9d50d88c32d2b7b3`. The public product snapshot before adding the column is in `docs/backups/store-products-before-gallery-20261202.json`. The database migration is `add_store_product_gallery_images`; SQL is recorded in `supabase-store.sql`. After migration the original-field checksum remained `2cfb857ac0ac6ad680cefa93de736f6a` and the product count remained one.
+
+Rollback: revert the gallery code commit and rebuild existing Pages. Leave the additive database column and uploaded files in place, so old code continues to use the primary image and no new gallery data is lost. No authentication, mail, DNS, Worker, streaming or size-chart configuration is changed.

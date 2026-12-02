@@ -90,3 +90,6 @@ grant insert on public.store_orders to anon, authenticated;
 grant select, insert, update, delete on public.store_products to authenticated;
 grant select, update, delete on public.store_orders to authenticated;
 grant usage, select on sequence public.store_order_seq to anon, authenticated;
+
+-- Additional product images; image_url remains the primary/share image.
+alter table public.store_products add column if not exists image_urls text[] not null default '{}'::text[];

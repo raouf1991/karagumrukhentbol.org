@@ -1,0 +1,27 @@
+[
+  {
+    "id": "a64a3129-5f78-4dc5-8217-97fec2cb401b",
+    "name_tr": "Karagümrük Hentbol Vitorra Forma – Kırmızı/Siyah",
+    "name_en": "Karagümrük Hentbol Vitorra Forma – Kırmızı/Siyah",
+    "description_tr": "Karagümrük ruhunu üzerinde taşı! Kırmızı-siyah renkleri, ton sür ton dikey çizgileri ve göğüsteki kulüp armasıyla öne çıkan Vitorra forma; kısa kollu, bisiklet yaka tasarımıyla takımına olan bağlılığını yansıtır.\nTribünde, antrenmanda veya günlük sportif kombinlerinde kulübünün renklerini gururla taşı.",
+    "description_en": "Karagümrük ruhunu üzerinde taşı! Kırmızı-siyah renkleri, ton sür ton dikey çizgileri ve göğüsteki kulüp armasıyla öne çıkan Vitorra forma; kısa kollu, bisiklet yaka tasarımıyla takımına olan bağlılığını yansıtır.\nTribünde, antrenmanda veya günlük sportif kombinlerinde kulübünün renklerini gururla taşı.",
+    "category": "jersey",
+    "price": 700,
+    "sale_price": 500,
+    "image_url": "https://ukhnlbqjmulasfvgiqgn.supabase.co/storage/v1/object/public/site-media/store/1796059538802-f8a7a82d-fb2b-48ad-a92d-c5acf517c44a.png",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Kırmızı siyah"
+    ],
+    "stock": 100,
+    "active": true,
+    "created_at": "2026-11-30T17:25:44.661696+00:00",
+    "updated_at": "2026-11-30T17:25:44.244+00:00"
+  }
+]

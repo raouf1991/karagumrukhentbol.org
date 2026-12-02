@@ -6,6 +6,7 @@
     "generate:news": "node scripts/generate-news-pages.mjs"
   },
   "devDependencies": {
+    "jsdom": "26.1.0",
     "sharp": "0.35.6"
   }
 }
