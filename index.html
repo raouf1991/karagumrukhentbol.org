@@ -283,5 +283,13 @@ footer{padding:30px 0}
 <script src="supabase-config.js?v=20261128-news-share"></script>
 <script src="script.js?v=20260919-circlematch3"></script>
 <script src="tickets-upgrade.js?v=20260919-circlelogos2"></script>
+<script>
+(function(){
+  if(location.hash !== '#academyForm' && location.hash !== '#academy' && new URLSearchParams(location.search).get('apply') !== 'academy') return;
+  function go(){var form=document.getElementById('academyForm');if(form){form.style.scrollMarginTop='110px';form.scrollIntoView({block:'start',behavior:'instant'});}}
+  if(document.readyState==='complete') go(); else window.addEventListener('load',go,{once:true});
+  document.addEventListener('DOMContentLoaded',go,{once:true});
+})();
+</script>
 </body>
 </html>
