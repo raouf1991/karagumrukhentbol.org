@@ -2,6 +2,8 @@ name: Generate news and product previews
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [store-products-changed]
   push:
     branches: [main]
     paths:
@@ -20,6 +22,7 @@ on:
       - 'admin-store.html'
       - 'admin-product-gallery.js'
       - 'cloudflare-news-share-worker.js'
+      - 'cloudflare-product-share-worker.js'
       - 'package*.json'
       - '.github/workflows/generate-news-pages.yml'
   schedule:
