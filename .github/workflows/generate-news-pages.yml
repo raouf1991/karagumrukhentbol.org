@@ -16,11 +16,15 @@ on:
       - 'news-preview.js'
       - 'news.html'
       - 'admin.js'
+      - 'admin-store.js'
+      - 'admin-store.html'
+      - 'admin-product-gallery.js'
       - 'cloudflare-news-share-worker.js'
       - 'package*.json'
       - '.github/workflows/generate-news-pages.yml'
   schedule:
-    - cron: '*/10 * * * *'
+    # Offset from the top of the hour to reduce scheduling congestion.
+    - cron: '2-57/5 * * * *'
 
 permissions:
   contents: write
@@ -43,13 +47,16 @@ jobs:
           node-version: '20'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm test
       # Publish product previews independently of the news generator.
       - name: Generate and verify product previews
         id: products
         run: |
-          node scripts/generate-product-pages.mjs
-          node scripts/verify-products.mjs
+          node --test tests/product-share.test.mjs tests/product-gallery.test.mjs
+          for attempt in 1 2 3; do
+            if node scripts/generate-product-pages.mjs && node scripts/verify-products.mjs; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 10
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add products sitemap.xml
@@ -67,6 +74,7 @@ jobs:
         run: |
           git reset --hard HEAD
           git clean -fd -- .products-staging .news-staging
+          npm test
           node scripts/generate-news-pages.mjs
           node scripts/verify-news.mjs
           git config user.name "github-actions[bot]"
