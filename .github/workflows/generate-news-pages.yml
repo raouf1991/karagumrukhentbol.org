@@ -44,24 +44,40 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
-      - run: node scripts/generate-news-pages.mjs
-      - run: node scripts/verify-news.mjs
-      - run: node scripts/generate-product-pages.mjs
-      - run: node scripts/verify-products.mjs
-      - name: Commit generated pages and sitemap
+      # Publish product previews independently of the news generator.
+      - name: Generate and verify product previews
+        id: products
         run: |
+          node scripts/generate-product-pages.mjs
+          node scripts/verify-products.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news products sitemap.xml
-          if git diff --cached --quiet; then
-            echo "No SEO page changes"
-          else
-            git commit -m "Update news and product pages and sitemap"
+          git add products sitemap.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Update product sharing pages and sitemap"
             git push
           fi
-      # Pushes made by GITHUB_TOKEN do not trigger the normal Pages build.
-      # Request the existing branch-based Pages build; do not change hosting.
-      - name: Publish latest news with the existing Pages configuration
+      - name: Publish product previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Generate and verify news independently
+        id: news
+        if: ${{ !cancelled() }}
+        run: |
+          git reset --hard HEAD
+          git clean -fd -- .products-staging .news-staging
+          node scripts/generate-news-pages.mjs
+          node scripts/verify-news.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news sitemap.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Update news sharing pages and sitemap"
+            git push
+          fi
+      - name: Publish news
+        if: ${{ !cancelled() && steps.news.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
