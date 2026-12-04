@@ -13,6 +13,7 @@ on:
       - 'product-gallery.js'
       - 'product-gallery.css'
       - 'store.html'
+      - 'store-share.html'
       - 'store-order-email.js'
       - 'news-share.js'
       - 'news-preview.js'
@@ -59,8 +60,8 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Publish approved Vitorra store sharing banner"
             git push
-            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
         env:
           GH_TOKEN: ${{ github.token }}
       # Publish product previews independently of the news generator.
