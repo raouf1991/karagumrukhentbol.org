@@ -50,6 +50,19 @@ jobs:
           node-version: '20'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Generate and publish store brand banner
+        run: |
+          node scripts/generate-store-share-banner.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/vitorra-store-share-20261204.jpg store.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish approved Vitorra store sharing banner"
+            git push
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
       # Publish product previews independently of the news generator.
       - name: Generate and verify product previews
         id: products
