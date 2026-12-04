@@ -20,12 +20,12 @@ test('product pages have unique localized metadata, safe HTML and existing check
 });
 test('store renders selected product, copies correct URL and retains size/cart behavior',async()=>{
  const nodes=new Map(),node=k=>{if(!nodes.has(k))nodes.set(k,{innerHTML:'',value:'',textContent:'',style:{},classList:{add(){},remove(){}},prepend(){}});return nodes.get(k)};
- const copy={dataset:{copyProduct:share.staticUrl(p,'en')}},add={dataset:{add:p.id}},query={select(){return this},eq(){return this},order(){return this},then(resolve){resolve({data:[p,{...p,id:'00000000-0000-0000-0000-000000000000',name_en:'Other product'}]})}};
+ const copy={dataset:{copyProduct:share.dynamicUrl(p,'en')}},add={dataset:{add:p.id}},query={select(){return this},eq(){return this},order(){return this},then(resolve){resolve({data:[p,{...p,id:'00000000-0000-0000-0000-000000000000',name_en:'Other product'}]})}};
  node(`[data-size="${p.id}"]`).value='M';node(`[data-color="${p.id}"]`).value='Red';const saved={};
  const context={URLSearchParams,AbortSignal,location:{search:'?lang=en'},localStorage:{getItem:()=>null,setItem:(k,v)=>saved[k]=v},document:{body:{dataset:{productId:p.id}},documentElement:{lang:'tr'},querySelector:node,querySelectorAll:s=>s==='[data-add]'?[add]:s==='[data-copy-product]'?[copy]:[],createElement:()=>node('back')},window:{KH_SUPABASE:{},KH_PRODUCT_SHARE:share,supabase:{createClient:()=>({from:()=>query})}},fetch:async()=>({ok:true,json:async()=>[{id:p.id,revision:share.revision(p)}]}),navigator:{clipboard:{writeText:async v=>context.copied=v}},setTimeout:()=>{},console};
  vm.runInNewContext(script,context);await new Promise(r=>setTimeout(r,20));
  assert.ok(node('#products').innerHTML.includes('Match jersey'));assert.ok(!node('#products').innerHTML.includes('Other product'));
- await copy.onclick();assert.equal(context.copied,share.staticUrl(p,'en'));add.onclick();const cart=JSON.parse(saved['kh-store-cart']);assert.equal(cart[0].size,'M');assert.equal(cart[0].color,'Red');assert.equal(cart[0].price,600);assert.equal(cart[0].qty,1);
+ await copy.onclick();assert.equal(context.copied,share.dynamicUrl(p,'en'));add.onclick();const cart=JSON.parse(saved['kh-store-cart']);assert.equal(cart[0].size,'M');assert.equal(cart[0].color,'Red');assert.equal(cart[0].price,600);assert.equal(cart[0].qty,1);
 });
 test('new product generation is deterministic and failures preserve published output',async t=>{
  const cwd=process.cwd(),tmp=await fs.mkdtemp(path.join(os.tmpdir(),'product-preview-'));const image=await sharp({create:{width:30,height:60,channels:3,background:'red'}}).png().toBuffer();let bad=false,active=true;
@@ -33,14 +33,7 @@ test('new product generation is deterministic and failures preserve published ou
  try{process.chdir(tmp);await fs.writeFile('store.html',template);await fs.writeFile('sitemap.xml','<urlset><url><loc>https://karagumrukhentbol.org/news/test.html</loc></url></urlset>');await generate();const first=await fs.readFile('products/index.json','utf8'),site=await fs.readFile('sitemap.xml','utf8');assert.ok(site.includes('/news/test.html'));await generate();assert.equal(await fs.readFile('products/index.json','utf8'),first);assert.equal(await fs.readFile('sitemap.xml','utf8'),site);bad=true;await assert.rejects(generate);assert.equal(await fs.readFile('products/index.json','utf8'),first);active=false;await generate();assert.match(await fs.readFile(`products/${p.id}.tr.html`,'utf8'),/noindex/);assert.deepEqual(JSON.parse(await fs.readFile('products/index.json','utf8')),[])}finally{process.chdir(cwd);await fs.rm(tmp,{recursive:true,force:true})}
 });
 
-test('pending and stale products never expose generic links through share controls',()=>{
- for(const index of [[],[{id:p.id,revision:'stale'}]]){
-  const actions=share.actions(p,'tr',index);assert.ok(actions.includes('hazırlanıyor'));assert.ok(!actions.includes('wa.me'));assert.ok(!actions.includes('facebook.com'));assert.ok(!actions.includes('data-copy-product'));
-  const card=share.card(p,'tr',index);assert.ok(card.includes('data-add='));assert.ok(card.includes('data-size='));
- }
- const actions=share.actions(p,'en',[{id:p.id,revision:share.revision(p)}]);assert.ok(actions.includes(encodeURIComponent(share.staticUrl(p,'en'))));assert.ok(!actions.includes('store.html'));
-});
-
+test('new products share immediately even without a static index',()=>{for(const index of [[],[{id:p.id,revision:'stale'}]]){const actions=share.actions(p,'tr',index);assert.ok(actions.includes('wa.me'));assert.ok(actions.includes('facebook.com'));assert.ok(actions.includes('data-copy-product'));assert.ok(actions.includes(encodeURIComponent(share.dynamicUrl(p,'tr'))));assert.ok(!actions.includes('hazırlanıyor'));assert.ok(share.card(p,'tr',index).includes('data-add='));}assert.notEqual(share.dynamicUrl(p,'en'),share.dynamicUrl({...p,name_en:'Updated'},'en'));});
 test('pending preview refresh unlocks sharing without replacing size or cart controls',async()=>{
  const nodes=new Map(),node=k=>{if(!nodes.has(k))nodes.set(k,{innerHTML:'',value:'',textContent:'',style:{},classList:{add(){},remove(){}},prepend(){}});return nodes.get(k)};
  const sharing={dataset:{productSharing:p.id},innerHTML:share.actions(p,'tr',[])},query={select(){return this},eq(){return this},order(){return this},then(resolve){resolve({data:[p]})}};
