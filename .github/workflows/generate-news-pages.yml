@@ -26,8 +26,8 @@ on:
       - 'package*.json'
       - '.github/workflows/generate-news-pages.yml'
   schedule:
-    # Offset from the top of the hour to reduce scheduling congestion.
-    - cron: '2-57/5 * * * *'
+    # Best-effort fallback only. Product saves dispatch this workflow directly when the server token is configured.
+    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
 
 permissions:
   contents: write
