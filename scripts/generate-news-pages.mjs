@@ -45,7 +45,7 @@ export function page(n,all,lang='tr'){
 }
 
 function sitemap(news){
- const staticUrls=[['/', 'daily','1.0'],['/news.html','daily','0.8'],['/store.html','weekly','0.7']];
+ const staticUrls=[['/', 'daily','1.0'],['/news.html','daily','0.8'],['/store.html','weekly','0.7'],['/sponsorship.html','monthly','0.7'],['/sponsorship-en.html','monthly','0.7']];
  const rows=staticUrls.map(([u,f,p])=>`  <url><loc>${SITE_URL}${u}</loc><changefreq>${f}</changefreq><priority>${p}</priority></url>`);
  for(const n of news)for(const lang of ['tr','en']){const d=new Date(n.published_at||n.created_at||Date.now()).toISOString().slice(0,10);rows.push(`  <url><loc>${esc(share.staticUrl(n,lang))}</loc><lastmod>${d}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`)}
  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
