@@ -10,7 +10,7 @@
  const description=(p,l)=>plain(p[`description_${language(l)}`]||p.description_tr||p.description_en).slice(0,190)||`${title(p,l)} · ${money(p,l)} · Karagümrük Hentbol ${language(l)==='en'?'Official Store':'Resmî Mağaza'}`;
  function revision(p){let h=2166136261;const s=JSON.stringify(['name_tr','name_en','description_tr','description_en','image_url','price','sale_price'].map(k=>p[k]??''));for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(16).padStart(8,'0')}
  function staticPath(id,l){if(!isId(id))throw new Error('Invalid product ID');return `/products/${id}.${language(l)}.html`}
- const dynamicUrl=(p,l)=>`https://karagumruk-product-share.vercel.app/api/product?id=${encodeURIComponent(p.id)}&lang=${language(l)}&v=${revision(p)}`;
+ const dynamicUrl=(p,l)=>`https://karagumruk-product-share.vercel.app/api/product?id=${encodeURIComponent(p.id)}&lang=${language(l)}&v=${revision(p)}-jpg2`;
  const staticUrl=(p,l)=>`${SITE_URL}${staticPath(p.id,l)}?v=${revision(p)}`;
  function resolve(p,l,index=[]){return index.some(x=>x.id===p.id&&x.revision===revision(p))?staticUrl(p,l):`${SITE_URL}/store.html?product=${encodeURIComponent(p.id)}&lang=${language(l)}`}
  function isReady(p,index=[]){return index.some(x=>x.id===p.id&&x.revision===revision(p))}
