@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Karagümrük Hentbol Spor Kulübü üyelik başvuru formu">
+<title>Üyelik Başvurusu | Karagümrük Hentbol Spor Kulübü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f4f4f2;color:#17181a;line-height:1.6}
+.top{background:#07080a;color:#fff;padding:18px 24px}.top-inner{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}.brand img{width:64px;height:64px;object-fit:contain;border-radius:50%}.brand strong{font-family:"Barlow Condensed",sans-serif;font-size:25px;line-height:1;letter-spacing:.5px}
+.back{color:#fff;text-decoration:none;border:1px solid #ffffff45;border-radius:8px;padding:10px 16px;font-weight:700;white-space:nowrap}
+.hero{background:radial-gradient(circle at 80% 0,rgba(226,11,18,.5),transparent 45%),linear-gradient(120deg,#07080a,#26070a);color:#fff;padding:58px 24px 64px}
+.hero-inner{max-width:980px;margin:auto}.eyebrow{color:#ff5960;font-weight:800;letter-spacing:2.5px;font-size:12px;text-transform:uppercase}
+h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(48px,7vw,76px);line-height:.95;margin:12px 0 16px;text-transform:uppercase}.hero p{max-width:720px;color:#dedfe2;font-size:17px;margin:0}
+main{max-width:980px;margin:-34px auto 70px;padding:0 20px}.card{background:#fff;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.13);padding:42px}
+.intro{background:#fff5f5;border-left:5px solid #e20b12;border-radius:10px;padding:18px 20px;margin-bottom:34px}.intro p{margin:0}
+section{padding:30px 0;border-top:1px solid #e7e7e7}section:first-of-type{border-top:0;padding-top:4px}
+h2{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;margin:0 0 8px;text-transform:uppercase}.section-note{color:#62656b;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.full{grid-column:1/-1}label.field{display:block;font-weight:700}label.field span{display:block;margin-bottom:8px}
+input,select,textarea{width:100%;font:inherit;padding:15px 16px;border:1px solid #cfd0d3;border-radius:9px;background:#fafafa;color:#17181a}textarea{min-height:118px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #e20b12;outline-offset:2px;border-color:#e20b12;background:#fff}
+small{display:block;color:#666a70;margin-top:8px;font-weight:400}.check{display:flex;gap:12px;align-items:flex-start;background:#fafafa;border:1px solid #e3e3e5;border-radius:10px;padding:16px;margin-top:14px;cursor:pointer}
+.check input{width:20px;height:20px;flex:0 0 auto;margin-top:3px;accent-color:#e20b12}.check a{color:#c50810;font-weight:800}
+#guardianFields{display:none}.submit{width:100%;border:0;border-radius:9px;background:#e20b12;color:#fff;font:800 16px Inter,Arial,sans-serif;padding:17px 24px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;margin-top:28px}.submit:hover{background:#c50810}.submit:disabled{opacity:.6;cursor:wait}
+footer{text-align:center;color:#777b81;padding:0 20px 42px}
+@media(max-width:720px){.card{padding:28px 20px}.grid{grid-template-columns:1fr}.brand strong{font-size:20px}.brand img{width:52px;height:52px}.back{padding:9px 12px}.hero{padding:42px 20px 58px}main{padding:0 12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><a class="brand" href="index.html"><img src="assets/club-logo.png?v=20260919" alt="Karagümrük Hentbol Spor Kulübü"><strong>KARAGÜMRÜK<br>HENTBOL SPOR KULÜBÜ</strong></a><a class="back" href="index.html">Ana Sayfa</a></div></header>
+<div class="hero"><div class="hero-inner"><div class="eyebrow">Kulübün parçası ol</div><h1>Üyelik Başvurusu</h1><p>Formu eksiksiz doldurun. Başvurunuz yönetim kurulu tarafından değerlendirilir; onaylanan üyelerimize dijital üyelik kartı e-posta ile gönderilir.</p></div></div>
+<main><form id="membershipForm" class="card">
+<div class="intro"><p><strong>Başlamadan önce:</strong> Vesikalık fotoğrafınızı JPG, PNG veya WEBP olarak hazırlayın. Fotoğrafta yüzünüz net görünmelidir.</p></div>
+
+<section><h2>Kişisel Bilgiler</h2><p class="section-note">Kimlik ve iletişim bilgileriniz.</p><div class="grid">
+<label class="field full"><span>Ad Soyad</span><input name="full_name" required autocomplete="name" placeholder="Adınızı ve soyadınızı yazın"></label>
+<label class="field"><span>E-posta</span><input name="email" required type="email" autocomplete="email" placeholder="ornek@eposta.com"></label>
+<label class="field"><span>Telefon</span><input name="phone" required type="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>
+<label class="field"><span>Doğum Tarihi</span><input name="birth_date" required type="date"></label>
+<label class="field"><span>T.C. Kimlik No veya Pasaport No</span><input name="identity_no" required placeholder="Kimlik veya pasaport numaranız"></label>
+<label class="field full"><span>Meslek</span><input name="occupation" required placeholder="Mesleğinizi yazın"></label>
+</div></section>
+
+<section><h2>Adres Bilgileri</h2><p class="section-note">Yaşadığınız il, ilçe ve açık adres.</p><div class="grid">
+<label class="field"><span>İl</span><input name="city" required placeholder="Örn. İstanbul"></label>
+<label class="field"><span>İlçe</span><input name="district" required placeholder="Örn. Fatih"></label>
+<label class="field full"><span>Adres</span><textarea name="address" required placeholder="Mahalle, cadde/sokak, bina ve daire no"></textarea></label>
+</div></section>
+
+<section><h2>Üyelik Bilgileri</h2><p class="section-note">Talep ettiğiniz üyelik türü ve başvuru nedeniniz.</p><div class="grid">
+<label class="field full"><span>Talep Edilen Üyelik Türü</span><select name="requested_type" required><option value="">Üyelik türünü seçin</option><option value="Yetişkin Üye">Yetişkin Üye</option><option value="Sporcu Üyeliği">Sporcu Üyeliği</option><option value="Ziyaretçi Üyeliği">Ziyaretçi Üyeliği</option><option value="Onursal Üyelik">Onursal Üyelik</option></select></label>
+<label class="field full"><span>Başvuru Nedeni</span><textarea name="reason" required placeholder="Neden Karagümrük Hentbol Spor Kulübü üyesi olmak istiyorsunuz?"></textarea></label>
+</div></section>
+
+<section><h2>Acil Durum Kişisi</h2><p class="section-note">Gerektiğinde ulaşabileceğimiz bir yakınınız.</p><div class="grid">
+<label class="field"><span>Ad Soyad</span><input name="emergency_name" required placeholder="Acil durum kişisinin adı"></label>
+<label class="field"><span>Telefon</span><input name="emergency_phone" required type="tel" placeholder="05xx xxx xx xx"></label>
+</div>
+<div id="guardianFields"><div class="grid" style="margin-top:22px">
+<label class="field"><span>Veli Ad Soyad</span><input name="guardian_name" placeholder="Veli adı ve soyadı"></label>
+<label class="field"><span>Veli Telefonu</span><input name="guardian_phone" type="tel" placeholder="05xx xxx xx xx"></label>
+</div><label class="check"><input name="guardian_consent" type="checkbox"><span>Velisi olduğum kişinin üyelik başvurusuna onay veriyorum.</span></label></div>
+</section>
+
+<section><h2>Vesikalık Fotoğraf</h2><p class="section-note">Üyelik kartınızda kullanılacak fotoğraf.</p>
+<label class="field"><span>Fotoğraf Seçin</span><input name="photo" required type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG veya WEBP · En fazla 5 MB · Yüzünüz net görünmelidir.</small></label>
+</section>
+
+<section><h2>Onaylar</h2><p class="section-note">Başvuruyu göndermeden önce aşağıdaki onayları işaretleyin.</p>
+<label class="check"><input name="kvkk" required type="checkbox"><span><a href="#" data-kvkk-open>KVKK Aydınlatma Metni</a>’ni okudum ve anladım.</span></label>
+<label class="check"><input name="data_consent" required type="checkbox"><span>Kişisel verilerimin ve fotoğrafımın üyelik başvurumun değerlendirilmesi ve üyelik kartımın hazırlanması amacıyla işlenmesine açık rıza veriyorum.</span></label>
+<label class="check"><input name="terms" required type="checkbox"><span>Kulüp tüzüğünü ve üyelik şartlarını kabul ediyorum; verdiğim bilgilerin doğru olduğunu beyan ederim.</span></label>
+<label class="check"><input name="marketing_consent" type="checkbox"><span>Kulüp duyurularının e-posta, SMS veya WhatsApp ile gönderilmesini kabul ediyorum. <strong>(İsteğe bağlı)</strong></span></label>
+<button class="submit" type="submit">Başvuruyu Gönder</button>
+</section>
+</form></main>
+<footer>© 2026 Karagümrük Hentbol Spor Kulübü</footer>
+<script src="supabase-config.js?v=20261128-news-share"></script>
+<script src="script.js?v=20261224-membership1"></script>
+<script src="membership-popup.js?v=20261224-2"></script>
+</body>
+</html>

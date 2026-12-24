@@ -22,7 +22,7 @@
   }
   function showPopup(){
     try{if(sessionStorage.getItem('khMembershipPopupSeen'))return}catch(e){}
-    if(location.hash==='#membership'||location.hash==='#membershipForm')return;
+    if(location.hash==='#membership'||location.hash==='#membershipForm'||/uyelik\.html$/.test(location.pathname))return;
     var overlay=document.createElement('div');
     overlay.className='kh-member-overlay';
     overlay.setAttribute('role','dialog');
@@ -32,7 +32,7 @@
       '<img src="assets/club-logo.png?v=20260919" alt="Karagümrük Hentbol Spor Kulübü">'+
       '<h2>Karagümrük Hentbol’a<br>Üye Ol</h2>'+
       '<p>Kulübümüzün bir parçası olun. Üyelik başvurunuzu çevrim içi formdan hemen gönderin.</p>'+
-      '<a class="kh-member-cta" href="#membershipForm">Üyelik Başvurusu</a>'+
+      '<a class="kh-member-cta" href="uyelik.html">Üyelik Başvurusu</a>'+
       '<button class="kh-member-later" type="button">Şimdi değil, siteyi gez</button></div>';
     document.body.appendChild(overlay);
     overlay.querySelector('.kh-member-close').addEventListener('click',closePopup);
