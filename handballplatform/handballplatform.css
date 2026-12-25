@@ -1,0 +1,178 @@
+/* HandballPlatform — independent section styles.
+   Scoped to this section only; does not affect the Karagümrük site. */
+
+:root{
+  --hp-navy:#0D1E3A;
+  --hp-navy-2:#0a1730;
+  --hp-blue:#0068FF;
+  --hp-blue-soft:rgba(0,104,255,.14);
+  --hp-white:#ffffff;
+  --hp-ink:#eaf1ff;
+  --hp-muted:#93a7c9;
+  --hp-line:rgba(147,167,201,.18);
+  --hp-card:#10264a;
+  --hp-radius:18px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+html{scroll-behavior:smooth}
+
+body.hp{
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(0,104,255,.20),transparent 60%),
+    radial-gradient(700px 420px at -10% 110%,rgba(0,104,255,.10),transparent 60%),
+    linear-gradient(160deg,var(--hp-navy) 0%,var(--hp-navy-2) 100%);
+  color:var(--hp-ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{color:inherit;text-decoration:none}
+
+/* ---------- Header ---------- */
+.hp-header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:18px;
+  padding:14px 28px;
+  background:rgba(13,30,58,.88);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--hp-line);
+}
+.hp-header .hp-logo{display:inline-flex;align-items:center}
+.hp-header .hp-logo img{height:38px;width:auto;display:block}
+.hp-header .hp-tag{
+  margin-inline-start:auto;
+  font-size:11px;font-weight:700;letter-spacing:.28em;
+  color:var(--hp-muted);text-transform:uppercase;white-space:nowrap;
+}
+.hp-header .hp-tag b{color:var(--hp-blue);font-weight:800}
+
+/* ---------- Layout ---------- */
+.hp-layout{
+  display:grid;
+  grid-template-columns:264px 1fr;
+  gap:28px;
+  max-width:1440px;
+  margin:0 auto;
+  padding:28px;
+  align-items:start;
+}
+
+/* ---------- Sidebar tiles ---------- */
+.hp-nav{display:flex;flex-direction:column;gap:16px;position:sticky;top:94px}
+
+.hp-tile{
+  aspect-ratio:1/1;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:10px;
+  padding:22px;
+  border-radius:var(--hp-radius);
+  background:linear-gradient(155deg,var(--hp-card),#0c1f40);
+  border:1px solid var(--hp-line);
+  position:relative;overflow:hidden;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .35s,box-shadow .35s,background .35s;
+}
+.hp-tile::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(320px 200px at 85% -10%,rgba(0,104,255,.35),transparent 65%);
+  opacity:0;transition:opacity .35s;
+}
+.hp-tile:hover,.hp-tile:focus-visible{
+  transform:translateY(-5px);
+  border-color:rgba(0,104,255,.65);
+  box-shadow:0 18px 38px rgba(0,0,0,.45),0 0 0 1px rgba(0,104,255,.25);
+  outline:none;
+}
+.hp-tile:hover::before,.hp-tile:focus-visible::before{opacity:1}
+.hp-tile:active{transform:translateY(-2px) scale(.99)}
+
+.hp-tile .hp-icon{
+  width:52px;height:52px;border-radius:14px;
+  display:grid;place-items:center;
+  background:var(--hp-blue-soft);
+  border:1px solid rgba(0,104,255,.35);
+  color:#5ea2ff;
+  transition:background .35s,color .35s,transform .35s;
+  position:relative;z-index:1;
+}
+.hp-tile:hover .hp-icon{background:var(--hp-blue);color:#fff;transform:scale(1.06)}
+.hp-tile .hp-icon svg{width:26px;height:26px}
+
+.hp-tile .hp-title{
+  font-size:21px;font-weight:800;letter-spacing:.04em;line-height:1.15;
+  text-transform:uppercase;color:var(--hp-white);position:relative;z-index:1;
+}
+.hp-tile .hp-sub{
+  font-size:15px;font-weight:600;color:var(--hp-muted);position:relative;z-index:1;
+}
+.hp-tile .hp-arrow{
+  position:absolute;top:18px;inset-inline-end:18px;z-index:1;
+  color:var(--hp-muted);opacity:0;transform:translate(-4px,4px);
+  transition:opacity .3s,transform .3s,color .3s;
+}
+.hp-tile:hover .hp-arrow{opacity:1;transform:none;color:#5ea2ff}
+.hp-tile .hp-arrow svg{width:20px;height:20px;display:block}
+
+/* Active section */
+.hp-tile.is-active{
+  border-color:var(--hp-blue);
+  background:linear-gradient(155deg,#12315f,#0c1f40);
+  box-shadow:0 14px 32px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,104,255,.4);
+}
+.hp-tile.is-active::before{opacity:1}
+.hp-tile.is-active .hp-icon{background:var(--hp-blue);color:#fff}
+
+/* ---------- Main area (empty for now) ---------- */
+.hp-main{
+  min-height:calc(100vh - 150px);
+  border-radius:var(--hp-radius);
+  border:1px solid var(--hp-line);
+  background:
+    radial-gradient(600px 340px at 80% 0%,rgba(0,104,255,.12),transparent 60%),
+    rgba(255,255,255,.02);
+  padding:34px;
+}
+.hp-main h1{
+  font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:.03em;
+  text-transform:uppercase;color:var(--hp-white);line-height:1.1;
+}
+.hp-main h1 .hp-ar{color:#5ea2ff;font-weight:700}
+.hp-main .hp-rule{
+  width:64px;height:4px;border-radius:99px;background:var(--hp-blue);margin-top:16px;
+}
+
+/* ---------- Footer ---------- */
+.hp-footer{
+  max-width:1440px;margin:0 auto;padding:6px 28px 30px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  color:var(--hp-muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+}
+.hp-footer img{height:20px;width:auto;opacity:.9}
+
+/* ---------- Mobile ---------- */
+@media (max-width:900px){
+  .hp-header{padding:12px 18px}
+  .hp-header .hp-logo img{height:30px}
+  .hp-header .hp-tag{display:none}
+  .hp-layout{grid-template-columns:1fr;gap:18px;padding:18px}
+  .hp-nav{
+    position:static;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  }
+  .hp-tile{padding:14px;gap:7px;border-radius:14px}
+  .hp-tile .hp-icon{width:38px;height:38px;border-radius:10px}
+  .hp-tile .hp-icon svg{width:20px;height:20px}
+  .hp-tile .hp-title{font-size:13px}
+  .hp-tile .hp-sub{font-size:12px}
+  .hp-tile .hp-arrow{display:none}
+  .hp-main{min-height:46vh;padding:24px 20px}
+  .hp-footer{padding:4px 18px 24px}
+}
+@media (max-width:420px){
+  .hp-nav{grid-template-columns:repeat(2,1fr)}
+  .hp-tile:last-child{grid-column:span 2;aspect-ratio:auto;min-height:104px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
