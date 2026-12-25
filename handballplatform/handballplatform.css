@@ -248,3 +248,39 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hp-match-teams{font-size:20px;font-weight:800;color:#0D1E3A}
 .hp-vs{color:#0068ff}
 .hp-match-score{font-size:30px;font-weight:900;color:#0068ff;margin:6px 0}
+
+/* Countdown / search / share / newsletter / social */
+.hp-countdown{background:linear-gradient(135deg,#0D1E3A,#123a75);color:#fff;border-radius:14px;padding:22px;margin-bottom:20px}
+.hp-cd-title{font-family:var(--hp-font-display);font-size:26px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+[dir="rtl"] .hp-cd-title{font-family:"Cairo",sans-serif;text-transform:none;letter-spacing:0}
+.hp-cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.hp-cd-cell{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:12px 6px;text-align:center}
+.hp-cd-cell strong{display:block;font-size:34px;line-height:1}
+.hp-cd-cell span{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.08em}
+.hp-search{margin-top:18px}
+.hp-search input{width:100%;padding:13px 16px;border:1.5px solid #cfdaea;border-radius:10px;font:inherit}
+.hp-search input:focus{outline:2px solid #0068ff;border-color:#0068ff}
+.hp-search-none{color:#5b6b82;margin:12px 0 0}
+.hp-share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #e3e9f2}
+.hp-share span{font-weight:700;color:#0D1E3A;font-size:13px}
+.hp-share a,.hp-share button{border:1px solid #cfdaea;background:#f2f7ff;color:#0D1E3A;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+.hp-share a:hover,.hp-share button:hover{background:#0068ff;color:#fff;border-color:#0068ff}
+.hp-newsletter{margin-top:26px;background:#f2f7ff;border:1px solid #d7e4f7;border-radius:14px;padding:22px}
+.hp-newsletter h2{margin:0 0 6px;color:#0D1E3A;font-size:24px}
+.hp-newsletter p{margin:0 0 14px;color:#33465f}
+.hp-nl-form{display:flex;gap:10px;flex-wrap:wrap}
+.hp-nl-form input{flex:1;min-width:210px;padding:12px 14px;border:1.5px solid #cfdaea;border-radius:10px;font:inherit}
+.hp-nl-form button{background:#0068ff;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit}
+.hp-nl-form button:disabled{opacity:.6}
+.hp-nl-msg{margin:12px 0 0!important;font-weight:700}
+.hp-social{margin-top:26px}
+.hp-social h2{color:#0D1E3A;font-size:26px;margin:0 0 14px}
+.hp-social-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.hp-social-card{border:1px solid #e3e9f2;border-radius:14px;padding:16px;background:#fff}
+.hp-social-card h3{margin:0 0 12px;color:#0D1E3A;font-size:17px}
+.hp-yt{aspect-ratio:16/9;background:#0D1E3A;border-radius:10px;overflow:hidden}
+.hp-yt iframe{width:100%;height:100%;border:0;display:block}
+.hp-ig-card{display:grid;place-items:center;gap:10px;background:linear-gradient(135deg,#0D1E3A,#0068ff);color:#fff;border-radius:10px;padding:26px 12px;text-decoration:none;font-weight:800}
+.hp-ig-card img{height:44px;width:auto;background:#fff;border-radius:8px;padding:5px 10px;box-sizing:content-box}
+.hp-social-link{display:inline-block;margin-top:12px;color:#0068ff;font-weight:700;text-decoration:none;word-break:break-all}
+@media (max-width:900px){.hp-social-grid{grid-template-columns:1fr}.hp-cd-cell strong{font-size:26px}}
