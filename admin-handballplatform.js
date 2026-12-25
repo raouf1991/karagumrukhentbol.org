@@ -64,6 +64,8 @@
             <span class="hint">JPG, PNG, WEBP — max 5 MB</span></div>
           <div class="field" data-hp-field="match"><label>الفريق الأول / Home team</label><input name="team_home"></div>
           <div class="field" data-hp-field="match"><label>الفريق الثاني / Away team</label><input name="team_away"></div>
+          <div class="field" data-hp-field="match"><label>لوجو الفريق الأول (رابط) / Home logo URL</label><input name="logo_home" placeholder="https://..."></div>
+          <div class="field" data-hp-field="match"><label>لوجو الفريق الثاني (رابط) / Away logo URL</label><input name="logo_away" placeholder="https://..."></div>
           <div class="field" data-hp-field="match"><label>البطولة / Competition</label><input name="competition"></div>
           <div class="field" data-hp-field="match"><label>التاريخ والوقت / Date &amp; time</label><input type="datetime-local" name="match_at"></div>
           <div class="field" data-hp-field="match"><label>نتيجة الأول / Home score</label><input type="number" name="score_home" min="0"></div>
@@ -205,7 +207,7 @@
     editingId = id;
     const f = $("#hpForm");
     ["lang", "status", "title", "summary", "body", "image_url", "team_home", "team_away",
-     "competition", "score_home", "score_away", "match_status",
+     "competition", "logo_home", "logo_away", "score_home", "score_away", "match_status",
      "share_title", "share_description", "share_image_url"].forEach(k => {
       if (f.elements[k]) f.elements[k].value = r[k] ?? "";
     });
@@ -251,6 +253,8 @@
         team_home: isMatch ? (d.team_home || null) : null,
         team_away: isMatch ? (d.team_away || null) : null,
         competition: isMatch ? (d.competition || null) : null,
+        logo_home: isMatch ? (d.logo_home || null) : null,
+        logo_away: isMatch ? (d.logo_away || null) : null,
         match_at: isMatch && d.match_at ? new Date(d.match_at).toISOString() : null,
         score_home: isMatch && d.score_home !== "" ? Number(d.score_home) : null,
         score_away: isMatch && d.score_away !== "" ? Number(d.score_away) : null,

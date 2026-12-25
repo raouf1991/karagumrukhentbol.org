@@ -70,3 +70,7 @@ create policy "Admin manage hp newsletter" on public.hp_newsletter
   for all using (public.is_admin()) with check (public.is_admin());
 grant insert on public.hp_newsletter to anon, authenticated;
 grant select, update, delete on public.hp_newsletter to authenticated;
+
+-- ===== v3 (2026-12-25): team logos for matches =====
+alter table public.hp_content add column if not exists logo_home text;
+alter table public.hp_content add column if not exists logo_away text;
