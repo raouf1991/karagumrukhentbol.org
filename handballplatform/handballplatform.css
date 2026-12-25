@@ -236,3 +236,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
 }
+
+/* Published content cards (hp_content) */
+.hp-content{display:grid;gap:16px;margin-top:22px}
+.hp-card{background:#fff;border:1px solid #e3e9f2;border-inline-start:4px solid #0068ff;border-radius:14px;padding:18px;box-shadow:0 4px 16px rgba(13,30,58,.06)}
+.hp-card h2{margin:0 0 6px;font-size:22px;color:#0D1E3A}
+.hp-card-img{width:100%;max-height:340px;object-fit:cover;border-radius:10px;margin-bottom:12px;display:block}
+.hp-meta{font-size:13px;color:#5b6b82;margin:4px 0 8px}
+.hp-summary{font-weight:600;color:#22344f;margin:6px 0}
+.hp-body{white-space:pre-wrap;line-height:1.75;color:#22344f;margin:6px 0}
+.hp-match-teams{font-size:20px;font-weight:800;color:#0D1E3A}
+.hp-vs{color:#0068ff}
+.hp-match-score{font-size:30px;font-weight:900;color:#0068ff;margin:6px 0}
