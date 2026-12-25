@@ -71,6 +71,14 @@
           <div class="field" data-hp-field="match"><label>حالة المباراة / Match status</label>
             <select name="match_status"><option value="upcoming">قادمة / Upcoming</option>
             <option value="live">مباشر / Live</option><option value="finished">انتهت / Finished</option></select></div>
+          <div class="field full" data-hp-field="share" style="border-top:1px dashed #ccd1d8;padding-top:10px"><strong>صورة الشير / Share preview</strong>
+            <span class="hint">لما اللينك يتشيّر في واتساب/فيسبوك/إكس تظهر الصورة والعنوان دول. سيبهم فاضيين وهيتاخدوا من العنوان والملخص والصورة.</span></div>
+          <div class="field" data-hp-field="share"><label>عنوان الشير / Share title</label><input name="share_title"></div>
+          <div class="field" data-hp-field="share"><label>وصف الشير / Share description</label><input name="share_description"></div>
+          <div class="field" data-hp-field="share"><label>رابط صورة الشير / Share image URL</label><input name="share_image_url" type="url" placeholder="https://..."></div>
+          <div class="field" data-hp-field="share"><label>أو رفع صورة الشير / Upload share image</label>
+            <input type="file" name="share_image_file" accept="image/jpeg,image/png,image/webp">
+            <span class="hint">JPG, PNG, WEBP — max 5 MB — الأفضل 1200×630</span></div>
           <div class="field" data-hp-field="date"><label>تاريخ النشر / Publish date</label><input type="datetime-local" name="published_at"></div>
           <div class="actions full">
             <button class="btn primary" type="submit" id="hpSaveBtn">إضافة / Add</button>
@@ -78,6 +86,9 @@
             <button class="btn dark" type="button" id="hpReloadBtn">تحديث القائمة / Refresh</button>
           </div>
         </form>
+        <h3 style="margin-top:22px">النشرة البريدية / Newsletter subscribers</h3>
+        <div class="actions"><button type="button" class="btn dark" id="hpNlBtn">عرض المشتركين / Show subscribers</button></div>
+        <div id="hpNlList" style="margin-top:10px"></div>
         <h3 style="margin-top:22px">العناصر / Items</h3>
         <div id="hpList"><p>…</p></div>
       </div>`;
@@ -87,6 +98,7 @@
       $("#hpForm").addEventListener("submit", save);
       $("#hpCancelBtn").addEventListener("click", resetForm);
       $("#hpReloadBtn").addEventListener("click", load);
+      $("#hpNlBtn").addEventListener("click", loadNewsletter);
       syncSectionUi();
     }
   }
@@ -99,7 +111,7 @@
       const k = el.dataset.hpField;
       el.classList.toggle("hidden",
         (k === "match" && !isMatch) ||
-        ((k === "title" || k === "summary" || k === "image" || k === "date") && isMatch) ||
+        ((k === "title" || k === "summary" || k === "image" || k === "date" || k === "share") && isMatch) ||
         (k === "summary" && isAbout));
     });
   }
@@ -151,7 +163,7 @@
     list.innerHTML = rows.map(r => `
       <div class="card">
         <strong>${esc(rowTitle(r))}</strong>
-        ${r.image_url ? `<img class="thumb" src="${esc(r.image_url)}" alt="">` : ""}
+        ${(r.share_image_url || r.image_url) ? `<img class="thumb" src="${esc(r.share_image_url || r.image_url)}" alt="">` : ""}
         ${r.summary ? `<p>${esc(r.summary)}</p>` : ""}
         ${r.section === "matches" ? `<p>${esc(r.competition || "")} ${r.match_at ? "· " + esc(new Date(r.match_at).toLocaleString()) : ""}
           ${(r.score_home != null || r.score_away != null) ? `· <b>${esc(r.score_home ?? "-")} : ${esc(r.score_away ?? "-")}</b>` : ""}
@@ -161,11 +173,17 @@
         <div class="actions">
           <button type="button" class="btn dark" data-hp-edit="${r.id}">تعديل / Edit</button>
           <button type="button" class="btn dark" data-hp-toggle="${r.id}">${r.status === "published" ? "رجوع لمسودة / Unpublish" : "نشر / Publish"}</button>
+          ${r.section !== "matches" ? `<button type="button" class="btn dark" data-hp-share="${r.id}">نسخ رابط الشير / Copy share link</button>` : ""}
           <button type="button" class="btn danger" data-hp-delete="${r.id}">حذف / Delete</button>
         </div>
       </div>`).join("");
     list.querySelectorAll("[data-hp-edit]").forEach(b => b.onclick = () => startEdit(b.dataset.hpEdit));
     list.querySelectorAll("[data-hp-toggle]").forEach(b => b.onclick = () => togglePublish(b.dataset.hpToggle));
+    list.querySelectorAll("[data-hp-share]").forEach(b => b.onclick = async () => {
+      const url = location.origin + "/handballplatform/share/" + b.dataset.hpShare + ".html";
+      try { await navigator.clipboard.writeText(url); toast("اتنسخ رابط الشير ✅ " + url); }
+      catch { prompt("رابط الشير:", url); }
+    });
     list.querySelectorAll("[data-hp-delete]").forEach(b => b.onclick = () => remove(b.dataset.hpDelete));
   }
 
@@ -187,7 +205,8 @@
     editingId = id;
     const f = $("#hpForm");
     ["lang", "status", "title", "summary", "body", "image_url", "team_home", "team_away",
-     "competition", "score_home", "score_away", "match_status"].forEach(k => {
+     "competition", "score_home", "score_away", "match_status",
+     "share_title", "share_description", "share_image_url"].forEach(k => {
       if (f.elements[k]) f.elements[k].value = r[k] ?? "";
     });
     f.elements.id.value = id;
@@ -226,6 +245,9 @@
         summary: isMatch ? null : (d.summary || null),
         body: d.body || null,
         image_url: isMatch ? null : (d.image_url || null),
+        share_title: isMatch ? null : (d.share_title || null),
+        share_description: isMatch ? null : (d.share_description || null),
+        share_image_url: isMatch ? null : (d.share_image_url || null),
         team_home: isMatch ? (d.team_home || null) : null,
         team_away: isMatch ? (d.team_away || null) : null,
         competition: isMatch ? (d.competition || null) : null,
@@ -246,6 +268,8 @@
         throw new Error("اكتب النص التعريفي الأول");
       const uploaded = await uploadImage(f.elements.image_file.files[0]);
       if (uploaded) payload.image_url = uploaded;
+      const shareUploaded = await uploadImage(f.elements.share_image_file?.files[0]);
+      if (shareUploaded) payload.share_image_url = shareUploaded;
       const c = await client();
       const { error } = editingId
         ? await c.from("hp_content").update(payload).eq("id", editingId)
@@ -259,6 +283,22 @@
     } finally { btn.disabled = false; }
   }
 
+  async function loadNewsletter() {
+    const box = $("#hpNlList"); if (!box) return;
+    box.innerHTML = "<p>…</p>";
+    try {
+      const c = await client();
+      const { data, error } = await c.from("hp_newsletter").select("*")
+        .order("created_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      box.innerHTML = data.length
+        ? `<p><strong>${data.length}</strong> مشترك</p>` + data.map(r =>
+            `<div class="card"><strong>${esc(r.email)}</strong><br><small>${esc(r.lang || "")} · ${esc(new Date(r.created_at).toLocaleString())}</small></div>`).join("")
+        : "<p>لا يوجد مشتركون بعد.</p>";
+    } catch (err) {
+      box.innerHTML = `<p style="color:#a00000">${esc(err.message || err)} — لو الجدول لسه مش موجود، نفّذ ملف SQL المحدّث.</p>`;
+    }
+  }
   async function togglePublish(id) {
     const r = rows.find(x => x.id === id); if (!r) return;
     const next = r.status === "published" ? "draft" : "published";

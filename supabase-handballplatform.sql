@@ -40,3 +40,33 @@ create policy "Admin manage hp content" on public.hp_content
 
 grant select on public.hp_content to anon, authenticated;
 grant insert, update, delete on public.hp_content to authenticated;
+
+-- ===== v2 (2026-12-25): share preview, auto matches, newsletter =====
+alter table public.hp_content add column if not exists share_title text;
+alter table public.hp_content add column if not exists share_description text;
+alter table public.hp_content add column if not exists share_image_url text;
+-- auto-imported matches: stable external id for de-duplication / score updates
+alter table public.hp_content add column if not exists external_id text;
+alter table public.hp_content add column if not exists source text;
+create unique index if not exists hp_content_external_id_idx
+  on public.hp_content (external_id) where external_id is not null;
+
+create table if not exists public.hp_newsletter (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  lang text check (lang in ('ar','en','fr','es','de')),
+  source text,
+  created_at timestamptz not null default now()
+);
+alter table public.hp_newsletter enable row level security;
+drop policy if exists "Public subscribe hp newsletter" on public.hp_newsletter;
+create policy "Public subscribe hp newsletter" on public.hp_newsletter
+  for insert with check (true);
+drop policy if exists "Admin read hp newsletter" on public.hp_newsletter;
+create policy "Admin read hp newsletter" on public.hp_newsletter
+  for select using (public.is_admin());
+drop policy if exists "Admin manage hp newsletter" on public.hp_newsletter;
+create policy "Admin manage hp newsletter" on public.hp_newsletter
+  for all using (public.is_admin()) with check (public.is_admin());
+grant insert on public.hp_newsletter to anon, authenticated;
+grant select, update, delete on public.hp_newsletter to authenticated;
