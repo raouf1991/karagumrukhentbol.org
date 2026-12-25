@@ -29,6 +29,35 @@
     de: { upcoming: "Anstehend", live: "Live", finished: "Beendet" }
   };
 
+  var DAYS = {
+    ar: { yesterday: "أمس", today: "اليوم", tomorrow: "بكرة", none: "لا توجد مباريات في هذا اليوم." },
+    en: { yesterday: "Yesterday", today: "Today", tomorrow: "Tomorrow", none: "No matches on this day." },
+    fr: { yesterday: "Hier", today: "Aujourd'hui", tomorrow: "Demain", none: "Aucun match ce jour-là." },
+    es: { yesterday: "Ayer", today: "Hoy", tomorrow: "Mañana", none: "No hay partidos este día." },
+    de: { yesterday: "Gestern", today: "Heute", tomorrow: "Morgen", none: "Keine Spiele an diesem Tag." }
+  };
+  var dayOffset = 0, allRows = [];
+  function istanbulDay(offset) {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul",
+      year: "numeric", month: "2-digit", day: "2-digit" })
+      .format(new Date(Date.now() + offset * 864e5));
+  }
+  function rowDay(r) {
+    if (!r.match_at) return null;
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul",
+      year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(r.match_at));
+  }
+  function initials(name) {
+    return String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2)
+      .map(function (w) { return w[0]; }).join("").toUpperCase();
+  }
+  function teamCell(name, logo) {
+    var badge = logo
+      ? '<img class="hp-team-logo" src="' + esc(logo) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;hp-team-badge&quot;>' + esc(initials(name)) + '</span>\'">'
+      : '<span class="hp-team-badge">' + esc(initials(name)) + "</span>";
+    return '<span class="hp-team">' + badge +
+      '<span class="hp-team-name">' + esc(name || "") + "</span></span>";
+  }
   var SHARE = { ar:"مشاركة", en:"Share", fr:"Partager", es:"Compartir", de:"Teilen" };
   function shareUrl(r){ return location.origin + "/handballplatform/share/" + r.id + ".html"; }
   function shareRow(r, l){
@@ -41,16 +70,32 @@
       '<button type="button" data-hp-copy="' + esc(shareUrl(r)) + '">Copy</button></div>';
   }
   function render(rows, l) {
-    if (!rows.length) { box.innerHTML = ""; return; }
-    box.innerHTML = rows.map(function (r) {
+    allRows = rows;
+    var tabs = "", view = rows;
+    if (page === "matches") {
+      var d = DAYS[l] || DAYS.en;
+      tabs = '<div class="hp-day-tabs" role="tablist">' + [-1, 0, 1].map(function (o) {
+        var label = o < 0 ? d.yesterday : o > 0 ? d.tomorrow : d.today;
+        return '<button type="button" role="tab" data-hp-day="' + o + '"' +
+          (o === dayOffset ? ' class="is-active" aria-selected="true"' : ' aria-selected="false"') +
+          ">" + esc(label) + "</button>";
+      }).join("") + "</div>";
+      var target = istanbulDay(dayOffset);
+      view = rows.filter(function (r) { return rowDay(r) === target; });
+      if (!view.length) { box.innerHTML = tabs + '<p class="hp-day-none">' + esc(d.none) + "</p>"; return; }
+    } else if (!rows.length) { box.innerHTML = ""; return; }
+    box.innerHTML = tabs + view.map(function (r) {
       if (page === "matches") {
-        var when = r.match_at ? new Date(r.match_at).toLocaleString(l) : "";
+        var when = r.match_at ? new Date(r.match_at).toLocaleString(l,
+          { timeZone: "Europe/Istanbul", weekday: "short", day: "numeric", month: "short",
+            hour: "2-digit", minute: "2-digit" }) : "";
         var score = (r.score_home != null || r.score_away != null)
           ? '<div class="hp-match-score">' + esc(r.score_home == null ? "-" : r.score_home) +
-            " : " + esc(r.score_away == null ? "-" : r.score_away) + "</div>" : "";
+            " : " + esc(r.score_away == null ? "-" : r.score_away) + "</div>"
+          : '<div class="hp-match-score hp-match-vs">×</div>';
         return '<article class="hp-card hp-match" id="item-' + esc(r.id) + '">' +
-          '<div class="hp-match-teams">' + esc(r.team_home || "") +
-          ' <span class="hp-vs">×</span> ' + esc(r.team_away || "") + "</div>" + score +
+          '<div class="hp-match-teams">' + teamCell(r.team_home, r.logo_home) + score +
+          teamCell(r.team_away, r.logo_away) + "</div>" +
           '<div class="hp-meta">' + esc(r.competition || "") +
           (when ? " · " + esc(when) : "") +
           " · " + esc((MATCH_STATUS[l] || MATCH_STATUS.en)[r.match_status] || "") + "</div>" +
@@ -87,6 +132,8 @@
   }
 
   box.addEventListener("click", function (e) {
+    var tab = e.target.closest("[data-hp-day]");
+    if (tab) { dayOffset = Number(tab.getAttribute("data-hp-day")); render(allRows, lang()); return; }
     var b = e.target.closest("[data-hp-copy]"); if (!b) return;
     var done = function(){ b.textContent = "✓"; setTimeout(function(){ b.textContent = "Copy"; }, 1600); };
     if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute("data-hp-copy")).then(done).catch(done);
