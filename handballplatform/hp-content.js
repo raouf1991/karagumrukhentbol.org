@@ -6,6 +6,8 @@
   var SUPABASE_URL = "https://ukhnlbqjmulasfvgiqgn.supabase.co";
   var PUBLISHABLE_KEY = "sb_publishable_nJDc_QBLF2IIr_we4PDJPQ_64YuLovu";
   var page = document.body.getAttribute("data-page");
+  var MATCH_ALLOW = /world championship|mundial|مونديال/i;
+  var ARAB_TEAMS = /egypt|tunisia|algeria|qatar|kuwait|bahrain|saudi|مصر|تونس|الجزائر|قطر|الكويت|البحرين|السعودية/i;
   if (!page || page === "home") return;
   var main = document.querySelector(".hp-main");
   if (!main) return;
@@ -59,7 +61,10 @@
       '<span class="hp-team-name">' + esc(name || "") + "</span></span>";
   }
   var SHARE = { ar:"مشاركة", en:"Share", fr:"Partager", es:"Compartir", de:"Teilen" };
-  function shareUrl(r){ return location.origin + "/handballplatform/share/" + r.id + ".html"; }
+  function shareUrl(r){
+    if (r && r.slug) return location.origin + "/handballplatform/p/" + r.slug + ".html";
+    return location.origin + "/handballplatform/" + page + ".html#item-" + r.id;
+  }
   function shareRow(r, l){
     var u = encodeURIComponent(shareUrl(r));
     var title = encodeURIComponent(r.share_title || r.title || "HandballPlatform");
@@ -110,7 +115,7 @@
       var date = r.published_at ? new Date(r.published_at).toLocaleDateString(l) : "";
       return '<article class="hp-card" id="item-' + esc(r.id) + '">' +
         (r.image_url ? '<img class="hp-card-img" src="' + esc(r.image_url) + '" alt="" loading="lazy">' : "") +
-        "<h2>" + esc(r.title || "") + "</h2>" +
+        "<h2>" + (r.slug ? '<a class="hp-card-link" href="/handballplatform/p/' + esc(r.slug) + '.html">' + esc(r.title || "") + "</a>" : esc(r.title || "")) + "</h2>" +
         (date ? '<div class="hp-meta">' + esc(date) + "</div>" : "") +
         (r.summary ? '<p class="hp-summary">' + esc(r.summary) + "</p>" : "") +
         (r.body ? '<p class="hp-body">' + esc(r.body) + "</p>" : "") +
@@ -126,7 +131,13 @@
                           : "&order=published_at.desc.nullslast,created_at.desc");
     fetch(url, { headers: { apikey: PUBLISHABLE_KEY, Authorization: "Bearer " + PUBLISHABLE_KEY } })
       .then(function (res) { return res.ok ? res.json() : []; })
-      .then(function (rows) { render(Array.isArray(rows) ? rows : [], l);
+      .then(function (rows) {
+        var list = Array.isArray(rows) ? rows : [];
+        if (page === "matches") list = list.filter(function (r) {
+          return MATCH_ALLOW.test(String(r.competition || "")) || MATCH_ALLOW.test(String(r.title || "")) ||
+            ARAB_TEAMS.test(String(r.team_home || "") + " " + String(r.team_away || ""));
+        });
+        render(list, l);
         if (location.hash) { var el = document.querySelector(location.hash); if (el) el.scrollIntoView(); } })
       .catch(function () { box.innerHTML = ""; });
   }

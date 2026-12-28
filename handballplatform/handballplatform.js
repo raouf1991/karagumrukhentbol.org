@@ -4,20 +4,20 @@
 
   var STRINGS = {
     ar: { name: "العربية", dir: "rtl",
-      news: "الأخبار", articles: "المقالات", matches: "مباريات اليوم",
-      magazine: "المجلة", about: "من نحن" },
+      news: "أخبار", articles: "تحليل", matches: "مباريات",
+      magazine: "ملفات", about: "عن المنصة", privacy: "سياسة الخصوصية" },
     en: { name: "English", dir: "ltr",
       news: "News", articles: "Articles", matches: "Today's Matches",
-      magazine: "Magazine", about: "About Us" },
+      magazine: "Magazine", about: "About Us", privacy: "Privacy Policy" },
     fr: { name: "Français", dir: "ltr",
       news: "Actualités", articles: "Articles", matches: "Matchs du jour",
-      magazine: "Magazine", about: "À propos" },
+      magazine: "Magazine", about: "À propos", privacy: "Confidentialité" },
     es: { name: "Español", dir: "ltr",
       news: "Noticias", articles: "Artículos", matches: "Partidos de hoy",
-      magazine: "Revista", about: "Nosotros" },
+      magazine: "Revista", about: "Nosotros", privacy: "Privacidad" },
     de: { name: "Deutsch", dir: "ltr",
       news: "Nachrichten", articles: "Artikel", matches: "Spiele heute",
-      magazine: "Magazin", about: "Über uns" }
+      magazine: "Magazin", about: "Über uns", privacy: "Datenschutz" }
   };
 
   /* Full SEO titles per page/language — never collapse to bare "HandballPlatform". */
@@ -54,10 +54,24 @@
       about: "Über HandballPlatform — Die Plattform der Handballfamilie" }
   };
 
+  var INTRO = {
+    ar: { news: "آخر أخبار كرة اليد العربية والعالمية: نتائج المنتخبات، قرارات الاتحادات، والانتقالات، بسرعة وقصر ومن مصدر معلن.",
+      articles: "قراءة فنية في مباريات ومنتخبات كرة اليد: ليه النتيجة حصلت، وإيه اللي بعدها، بأرقام ومصادر.",
+      matches: "مباريات اليوم وأمس وبكرة بتوقيت تركيا والقاهرة، ومونديال 2027 يومًا بيوم مع مواعيد المنتخبات العربية السبعة.",
+      magazine: "أدلة ومراجع ترجع لها أكثر من مرة: دليل المونديال، نظام البطولة، الملاعب، وقوانين اللعبة.",
+      about: "من نحن، وميثاقنا التحريري، وسياسة التصحيح والمصادر، وإزاي تتواصل معانا." },
+    en: { news: "Latest Arab and world handball news: national-team results, federation decisions and transfers, fast and sourced.",
+      articles: "Technical reading of handball matches and national teams: why the result happened, and what comes next.",
+      matches: "Yesterday, today and tomorrow in Istanbul and Cairo time, plus Germany 2027 day by day.",
+      magazine: "Guides and references: the World Championship guide, format, venues and the rules of the game.",
+      about: "Who we are, our editorial charter, corrections and sources policy, and how to reach us." }
+  };
   var KEY = "hp-lang";
 
   function saved() {
     try {
+      var q = new URLSearchParams(location.search).get("lang");
+      if (q && STRINGS[q]) localStorage.setItem(KEY, q);
       var l = localStorage.getItem(KEY);
       return STRINGS[l] ? l : "en";
     } catch (e) { return "en"; }
@@ -73,9 +87,11 @@
       if (s[k]) el.textContent = s[k];
     });
 
+    var intro = document.querySelector(".hp-intro");
+    if (intro) { var im = INTRO[lang] || INTRO.en; var ik = intro.getAttribute("data-intro"); if (im[ik]) intro.textContent = im[ik]; }
     var page = document.body.getAttribute("data-page");
     var titles = TITLES[lang] || TITLES.en;
-    document.title = (page && titles[page]) || titles.home;
+    if (page !== "article" && page !== "privacy") document.title = (page && titles[page]) || titles.home;
 
     var current = document.getElementById("hpLangCurrent");
     if (current) current.textContent = s.name;

@@ -14,37 +14,42 @@
       nl: "النشرة البريدية", nlText: "سجّل إيميلك ويوصلك جديد HandballPlatform.",
       email: "بريدك الإلكتروني", join: "اشترك", ok: "تم الاشتراك ✅ أهلًا بيك في أسرة كرة اليد.",
       dup: "الإيميل ده مشترك بالفعل.", bad: "اكتب إيميل صحيح.", err: "حصلت مشكلة، جرّب تاني.",
-      social: "تابعنا", yt: "أحدث فيديوهات يوتيوب", ig: "إنستجرام @handballplatf" },
+      social: "تابعنا", yt: "أحدث فيديوهات يوتيوب", ig: "إنستجرام @handballplatf",
+      consent: "أوافق على استلام رسائل من HandballPlatform، وقرأت", privacy: "سياسة الخصوصية", live: "البطولة شغالة", liveText: "مونديال 2027 في ألمانيا من 13 لـ31 يناير · النهائي في كولونيا · مباريات اليوم على صفحة مباريات" },
     en: { cd: "Germany 2027 World Championship starts in", d: "Days", h: "Hours", m: "Minutes", s: "Seconds",
       search: "Search news and articles…", noRes: "No matching results.",
       nl: "Newsletter", nlText: "Leave your email and get HandballPlatform updates.",
       email: "Your email", join: "Subscribe", ok: "Subscribed ✅ Welcome to the handball family.",
       dup: "This email is already subscribed.", bad: "Enter a valid email.", err: "Something went wrong, try again.",
-      social: "Follow us", yt: "Latest on YouTube", ig: "Instagram @handballplatf" },
+      social: "Follow us", yt: "Latest on YouTube", ig: "Instagram @handballplatf",
+      consent: "I agree to receive emails from HandballPlatform and have read the", privacy: "Privacy Policy", live: "The tournament is on", liveText: "Germany 2027 runs 13-31 January · Final in Cologne · Todays matches on the Matches page" },
     fr: { cd: "Le Championnat du monde Allemagne 2027 commence dans", d: "Jours", h: "Heures", m: "Minutes", s: "Secondes",
       search: "Rechercher dans les actualités et articles…", noRes: "Aucun résultat.",
       nl: "Newsletter", nlText: "Laissez votre e-mail pour recevoir les nouveautés HandballPlatform.",
       email: "Votre e-mail", join: "S'abonner", ok: "Inscription réussie ✅ Bienvenue dans la famille du handball.",
       dup: "Cet e-mail est déjà inscrit.", bad: "Entrez un e-mail valide.", err: "Une erreur est survenue, réessayez.",
-      social: "Suivez-nous", yt: "Dernières vidéos YouTube", ig: "Instagram @handballplatf" },
+      social: "Suivez-nous", yt: "Dernières vidéos YouTube", ig: "Instagram @handballplatf",
+      consent: "J'accepte de recevoir les e-mails de HandballPlatform et j'ai lu la", privacy: "politique de confidentialité", live: "Le tournoi est en cours", liveText: "Allemagne 2027, du 13 au 31 janvier · Finale à Cologne · Les matchs du jour sur la page Matchs" },
     es: { cd: "El Mundial Alemania 2027 comienza en", d: "Días", h: "Horas", m: "Minutos", s: "Segundos",
       search: "Buscar en noticias y artículos…", noRes: "Sin resultados.",
       nl: "Boletín", nlText: "Deja tu correo y recibe las novedades de HandballPlatform.",
       email: "Tu correo", join: "Suscribirse", ok: "Suscripción lista ✅ Bienvenido a la familia del balonmano.",
       dup: "Este correo ya está suscrito.", bad: "Escribe un correo válido.", err: "Algo salió mal, inténtalo de nuevo.",
-      social: "Síguenos", yt: "Lo último en YouTube", ig: "Instagram @handballplatf" },
+      social: "Síguenos", yt: "Lo último en YouTube", ig: "Instagram @handballplatf",
+      consent: "Acepto recibir correos de HandballPlatform y he leído la", privacy: "política de privacidad", live: "El torneo está en marcha", liveText: "Alemania 2027, del 13 al 31 de enero · Final en Colonia · Partidos de hoy en la página Partidos" },
     de: { cd: "Die WM Deutschland 2027 beginnt in", d: "Tage", h: "Stunden", m: "Minuten", s: "Sekunden",
       search: "Nachrichten und Artikel suchen…", noRes: "Keine Treffer.",
       nl: "Newsletter", nlText: "E-Mail eintragen und HandballPlatform-News erhalten.",
       email: "Ihre E-Mail", join: "Abonnieren", ok: "Abonniert ✅ Willkommen in der Handball-Familie.",
       dup: "Diese E-Mail ist bereits eingetragen.", bad: "Bitte gültige E-Mail eingeben.", err: "Etwas ist schiefgelaufen, bitte erneut versuchen.",
-      social: "Folgen Sie uns", yt: "Neueste YouTube-Videos", ig: "Instagram @handballplatf" }
+      social: "Folgen Sie uns", yt: "Neueste YouTube-Videos", ig: "Instagram @handballplatf",
+      consent: "Ich stimme dem Erhalt von E-Mails von HandballPlatform zu und habe die", privacy: "Datenschutzerklärung", live: "Das Turnier läuft", liveText: "Deutschland 2027, 13. bis 31. Januar · Finale in Köln · Spiele von heute auf der Spiele-Seite" }
   };
   function lang() { try { return T[localStorage.getItem("hp-lang")] ? localStorage.getItem("hp-lang") : "en"; } catch (e) { return "en"; } }
   function t() { return T[lang()]; }
 
   /* ---- Countdown (home, top of main) ---- */
-  var target = new Date("2027-01-13T00:00:00+01:00").getTime();
+  var target = new Date("2027-01-13T16:30:00Z").getTime(); /* first match 17:30 German time */
   var cdBox = null, cdTimer = null;
   function renderCountdown() {
     if (page !== "home") return;
@@ -54,6 +59,12 @@
       main.insertBefore(cdBox, main.firstChild);
     }
     var s = t();
+    if (Date.now() >= target) {
+      cdBox.innerHTML = '<div class="hp-cd-title">' + s.live + '</div>' +
+        '<div class="hp-cd-live">' + s.liveText + '</div>';
+      if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+      return;
+    }
     cdBox.innerHTML = '<div class="hp-cd-title">' + s.cd + '</div><div class="hp-cd-grid">' +
       ["d", "h", "m", "s"].map(function (k) {
         return '<div class="hp-cd-cell"><strong data-cd="' + k + '">–</strong><span>' + s[k] + "</span></div>";
@@ -134,6 +145,8 @@
     var s = t();
     nlBox.innerHTML = "<h2>" + s.nl + "</h2><p>" + s.nlText + "</p>" +
       '<form class="hp-nl-form"><input type="email" required autocomplete="email" placeholder="' + s.email + '">' +
+      '<label class="hp-consent"><input type="checkbox" id="hpConsent" required>' +
+      '<span>' + s.consent + ' <a href="privacy.html" target="_blank" rel="noopener">' + s.privacy + '</a></span></label>' +
       '<button type="submit">' + s.join + '</button></form><p class="hp-nl-msg" role="status"></p>';
     nlBox.querySelector("form").addEventListener("submit", subscribe);
   }
@@ -142,12 +155,15 @@
     var input = nlBox.querySelector("input"), msg = nlBox.querySelector(".hp-nl-msg"), s = t();
     var email = (input.value || "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = s.bad; return; }
+    var consentBox = nlBox.querySelector("#hpConsent");
+    if (consentBox && !consentBox.checked) { msg.textContent = s.err; return; }
     var btn = nlBox.querySelector("button"); btn.disabled = true;
     fetch(SUPABASE_URL + "/rest/v1/hp_newsletter", {
       method: "POST",
       headers: { apikey: PUBLISHABLE_KEY, Authorization: "Bearer " + PUBLISHABLE_KEY,
                  "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ email: email, lang: lang(), source: "handballplatform/" + (page || "home") })
+      body: JSON.stringify({ email: email, lang: lang(), source: "handballplatform/" + (page || "home"),
+        consent: true, consent_at: new Date().toISOString() })
     }).then(function (res) {
       if (res.status === 201) { msg.textContent = s.ok; input.value = ""; }
       else if (res.status === 409) msg.textContent = s.dup;
