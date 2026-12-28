@@ -36,7 +36,7 @@ function page(r) {
   const desc = (r.share_description || r.summary || (r.body || '').slice(0, 190) ||
     'HandballPlatform').replace(/\s+/g, ' ').trim().slice(0, 300);
   const image = r.share_image_url || r.image_url ||
-    `${SITE}/handballplatform/assets/handballplatform-logo.png`;
+    `${SITE}/handballplatform/assets/handballplatform-og-20261228.png`;
   const canonical = `${SITE}/handballplatform/share/${r.id}.html`;
   const target = `${SITE}/handballplatform/${r.section}.html#item-${r.id}`;
   const dir = r.lang === 'ar' ? 'rtl' : 'ltr';
