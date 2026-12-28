@@ -20,6 +20,40 @@
       magazine: "Magazin", about: "Über uns" }
   };
 
+  /* Full SEO titles per page/language — never collapse to bare "HandballPlatform". */
+  var TITLES = {
+    ar: { home: "HandballPlatform — أخبار ومقالات ومباريات ومجلة كرة اليد",
+      news: "أخبار كرة اليد — HandballPlatform",
+      articles: "مقالات كرة اليد — HandballPlatform",
+      matches: "مباريات كرة اليد اليوم والنتائج المباشرة — HandballPlatform",
+      magazine: "مجلة كرة اليد — HandballPlatform",
+      about: "من نحن HandballPlatform — منصة أسرة كرة اليد" },
+    en: { home: "HandballPlatform — Handball News, Articles, Matches & Magazine",
+      news: "Handball News — HandballPlatform",
+      articles: "Handball Articles — HandballPlatform",
+      matches: "Today's Handball Matches & Live Scores — HandballPlatform",
+      magazine: "Handball Magazine — HandballPlatform",
+      about: "About HandballPlatform — The Handball Family Platform" },
+    fr: { home: "HandballPlatform — Actualités, articles, matchs et magazine de handball",
+      news: "Actualités handball — HandballPlatform",
+      articles: "Articles handball — HandballPlatform",
+      matches: "Matchs de handball du jour et scores en direct — HandballPlatform",
+      magazine: "Magazine handball — HandballPlatform",
+      about: "À propos de HandballPlatform — La plateforme de la famille du handball" },
+    es: { home: "HandballPlatform — Noticias, artículos, partidos y revista de balonmano",
+      news: "Noticias de balonmano — HandballPlatform",
+      articles: "Artículos de balonmano — HandballPlatform",
+      matches: "Partidos de balonmano de hoy y resultados en vivo — HandballPlatform",
+      magazine: "Revista de balonmano — HandballPlatform",
+      about: "Nosotros HandballPlatform — La plataforma de la familia del balonmano" },
+    de: { home: "HandballPlatform — Handball-Nachrichten, Artikel, Spiele & Magazin",
+      news: "Handball-Nachrichten — HandballPlatform",
+      articles: "Handball-Artikel — HandballPlatform",
+      matches: "Handballspiele heute & Live-Ergebnisse — HandballPlatform",
+      magazine: "Handball-Magazin — HandballPlatform",
+      about: "Über HandballPlatform — Die Plattform der Handballfamilie" }
+  };
+
   var KEY = "hp-lang";
 
   function saved() {
@@ -40,9 +74,8 @@
     });
 
     var page = document.body.getAttribute("data-page");
-    document.title = (page && s[page])
-      ? s[page] + " | HandballPlatform"
-      : "HandballPlatform";
+    var titles = TITLES[lang] || TITLES.en;
+    document.title = (page && titles[page]) || titles.home;
 
     var current = document.getElementById("hpLangCurrent");
     if (current) current.textContent = s.name;
