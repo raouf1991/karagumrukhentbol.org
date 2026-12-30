@@ -42,13 +42,13 @@
       encodeURIComponent(r.id) + "&lang=" + encodeURIComponent(l);
   }
   function shareRow(r, l) {
-    var u = encodeURIComponent(itemUrl(r, l));
+    var u = encodeURIComponent(location.origin + "/handballplatform/share/" + encodeURIComponent(r.id) + ".html");
     var title = encodeURIComponent(r.share_title || r.title || "HandballPlatform");
     return '<div class="hp-share"><span>' + esc(t().share) + "</span>" +
       '<a target="_blank" rel="noopener" href="https://wa.me/?text=' + title + "%20" + u + '">WhatsApp</a>' +
       '<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + u + '">Facebook</a>' +
       '<a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + title + "&url=" + u + '">X</a>' +
-      '<button type="button" data-hp-copy="' + esc(itemUrl(r, l)) + '">Copy</button></div>';
+      '<button type="button" data-hp-copy="' + esc(location.origin + "/handballplatform/share/" + encodeURIComponent(r.id) + ".html") + '">Copy</button></div>';
   }
   function setMeta(selector, value) {
     var el = document.querySelector(selector);
@@ -56,7 +56,9 @@
   }
   function render(r) {
     current = r;
-    var l = lang();
+    var l = (r.lang && LANGS.indexOf(r.lang) > -1) ? r.lang : lang();
+    document.documentElement.lang = l;
+    document.documentElement.dir = (l === "ar" ? "rtl" : "ltr");
     var date = r.published_at ? new Date(r.published_at).toLocaleDateString(l) : "";
     document.title = (r.title || "HandballPlatform") + " — HandballPlatform";
     setMeta('meta[name="description"]', r.summary || r.title || "");
@@ -68,7 +70,7 @@
     }
     box.innerHTML =
       '<a class="hp-back" href="news.html?lang=' + esc(l) + '">' + esc(t().back) + "</a>" +
-      '<article class="hp-article hp-item-article">' +
+      '<article class="hp-article hp-item-article notranslate" translate="no">' +
       (date ? '<div class="hp-meta">' + esc(date) + "</div>" : "") +
       "<h1>" + esc(r.title || "") + "</h1>" +
       (r.image_url ? '<img class="hp-item-img" src="' + esc(r.image_url) + '" alt="">' : "") +
@@ -92,7 +94,19 @@
     if (!id) { notFound(); return; }
     box.innerHTML = '<p class="hp-body">' + esc(t().loading) + "</p>";
     fetchRows("section=eq.news&status=eq.published&id=eq." + encodeURIComponent(id))
-      .then(function (rows) { if (rows.length) render(rows[0]); else notFound(); });
+      .then(function (rows) {
+        if (!rows.length) { notFound(); return; }
+        var row = rows[0], want = lang();
+        /* The id may point at another language's row (shared link) while the
+           visitor's chosen language differs: show the same story in the
+           chosen language instead of mixing UI and story languages. */
+        if (row.lang && row.lang !== want) {
+          current = row;
+          switchLanguage(want);
+        } else {
+          render(row);
+        }
+      });
   }
   function baseKey(v) {
     return String(v || "").toLowerCase().replace(/[-_](ar|en|fr|es|de)$/, "");

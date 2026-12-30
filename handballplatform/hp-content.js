@@ -21,7 +21,12 @@
     });
   }
   function lang() {
-    try { return localStorage.getItem("hp-lang") || "en"; } catch (e) { return "en"; }
+    try {
+      var q = new URLSearchParams(location.search).get("lang");
+      if (["ar","en","fr","es","de"].indexOf(q) > -1) return q;
+      var l = localStorage.getItem("hp-lang");
+      return ["ar","en","fr","es","de"].indexOf(l) > -1 ? l : "en";
+    } catch (e) { return "en"; }
   }
   var MATCH_STATUS = {
     ar: { upcoming: "قادمة", live: "مباشر", finished: "انتهت" },
@@ -62,8 +67,8 @@
   }
   var SHARE = { ar:"مشاركة", en:"Share", fr:"Partager", es:"Compartir", de:"Teilen" };
   function shareUrl(r){
-    if (page === "news" && r && r.id) return location.origin + "/handballplatform/item.html?id=" +
-      encodeURIComponent(r.id) + "&lang=" + encodeURIComponent(lang());
+    if (page === "news" && r && r.id) return location.origin + "/handballplatform/share/" +
+      encodeURIComponent(r.id) + ".html";
     if (r && r.slug) return location.origin + "/handballplatform/p/" + r.slug + ".html";
     return location.origin + "/handballplatform/" + page + ".html#item-" + r.id;
   }
@@ -121,7 +126,7 @@
       }
       if (page === "news") {
         var href = "item.html?id=" + encodeURIComponent(r.id) + "&lang=" + encodeURIComponent(l);
-        return '<article class="hp-card hp-news-card" id="item-' + esc(r.id) + '">' +
+        return '<article class="hp-card hp-news-card notranslate" translate="no" id="item-' + esc(r.id) + '">' +
           '<a class="hp-news-link" href="' + esc(href) + '">' +
           (r.image_url ? '<img class="hp-card-img hp-news-img" src="' + esc(r.image_url) + '" alt="" loading="lazy">' : "") +
           "<h2>" + esc(r.title || "") + "</h2></a></article>";
