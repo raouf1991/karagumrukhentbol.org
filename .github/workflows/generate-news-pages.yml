@@ -106,3 +106,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      # HandballPlatform share previews: every published hp_content item
+      # (news/articles/magazine/about, all five languages) gets a static
+      # handballplatform/share/<id>.html with its own og:title/og:image, so
+      # WhatsApp/Facebook/X show the story image + title, not the site logo.
+      # Runs on the 5-minute schedule above, so a newly published story gets
+      # its share page automatically. See handballplatform/SHARE-PREVIEWS.md.
+      - name: Generate HandballPlatform share previews
+        id: hp-share
+        if: ${{ !cancelled() }}
+        run: |
+          git reset --hard HEAD
+          node scripts/generate-hp-share-pages.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add handballplatform/share
+          if ! git diff --cached --quiet; then
+            git commit -m "Update HandballPlatform share preview pages"
+            git push
+          fi
+      - name: Publish HandballPlatform share previews
+        if: ${{ !cancelled() && steps.hp-share.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
