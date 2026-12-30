@@ -62,6 +62,8 @@
   }
   var SHARE = { ar:"مشاركة", en:"Share", fr:"Partager", es:"Compartir", de:"Teilen" };
   function shareUrl(r){
+    if (page === "news" && r && r.id) return location.origin + "/handballplatform/item.html?id=" +
+      encodeURIComponent(r.id) + "&lang=" + encodeURIComponent(lang());
     if (r && r.slug) return location.origin + "/handballplatform/p/" + r.slug + ".html";
     return location.origin + "/handballplatform/" + page + ".html#item-" + r.id;
   }
@@ -116,6 +118,13 @@
           (r.title ? "<h2>" + esc(r.title) + "</h2>" : "") +
           (r.image_url ? '<img class="hp-card-img" src="' + esc(r.image_url) + '" alt="" loading="lazy">' : "") +
           '<p class="hp-body">' + esc(r.body || "") + "</p></article>";
+      }
+      if (page === "news") {
+        var href = "item.html?id=" + encodeURIComponent(r.id) + "&lang=" + encodeURIComponent(l);
+        return '<article class="hp-card hp-news-card" id="item-' + esc(r.id) + '">' +
+          '<a class="hp-news-link" href="' + esc(href) + '">' +
+          (r.image_url ? '<img class="hp-card-img hp-news-img" src="' + esc(r.image_url) + '" alt="" loading="lazy">' : "") +
+          "<h2>" + esc(r.title || "") + "</h2></a></article>";
       }
       var date = r.published_at ? new Date(r.published_at).toLocaleDateString(l) : "";
       return '<article class="hp-card" id="item-' + esc(r.id) + '">' +
