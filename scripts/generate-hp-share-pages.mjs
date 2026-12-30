@@ -1,18 +1,25 @@
 #!/usr/bin/env node
 /* Generate static share pages for published HandballPlatform items.
    Why: WhatsApp/Facebook/X crawlers do not run JavaScript, so OG tags must
-   exist in static HTML. Each page carries the chosen share image/title/
-   description and redirects humans to the section page anchor.
-   Run: node scripts/generate-hp-share-pages.mjs
-   Then commit/publish handballplatform/share/. Safe to re-run; removes
-   pages for items no longer published. */
+   exist in static HTML. Each page carries the story's own image/title/
+   description (og:title/og:image) and redirects humans to the story page.
+   This is the standing system for EVERY future story (Raouf, 2026-12-30):
+   publish in hp_content with title + summary + image_url, and the share
+   page appears automatically — the GitHub Actions workflow
+   .github/workflows/generate-news-pages.yml runs this script on its
+   5-minute schedule and commits handballplatform/share/. Manual run:
+   node scripts/generate-hp-share-pages.mjs  (any cwd; safe to re-run;
+   removes pages for items no longer published).
+   Full notes: handballplatform/SHARE-PREVIEWS.md */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const SUPABASE_URL = 'https://ukhnlbqjmulasfvgiqgn.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_nJDc_QBLF2IIr_we4PDJPQ_64YuLovu';
 const SITE = 'https://karagumrukhentbol.org';
-const OUT = path.join('handballplatform', 'share');
+const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const OUT = path.join(REPO, 'handballplatform', 'share');
 const esc = (v = '') => String(v).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -35,10 +42,12 @@ function page(r) {
   const title = r.share_title || r.title || 'HandballPlatform';
   const desc = (r.share_description || r.summary || (r.body || '').slice(0, 190) ||
     'HandballPlatform').replace(/\s+/g, ' ').trim().slice(0, 300);
-  const image = r.share_image_url || r.image_url ||
+  const image = r.image_url || r.share_image_url ||
     `${SITE}/handballplatform/assets/handballplatform-og-20261228.png`;
   const canonical = `${SITE}/handballplatform/share/${r.id}.html`;
-  const target = `${SITE}/handballplatform/${r.section}.html#item-${r.id}`;
+  const target = r.section === 'news'
+    ? `${SITE}/handballplatform/item.html?id=${r.id}&lang=${r.lang || 'en'}`
+    : `${SITE}/handballplatform/${r.section}.html#item-${r.id}`;
   const dir = r.lang === 'ar' ? 'rtl' : 'ltr';
   return `<!doctype html><html lang="${esc(r.lang || 'en')}" dir="${dir}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -77,3 +86,9 @@ await fs.writeFile(path.join(OUT, 'index.json'),
   JSON.stringify(rows.map(r => ({ id: r.id, section: r.section, lang: r.lang,
     url: `${SITE}/handballplatform/share/${r.id}.html` })), null, 2) + '\n');
 console.log(`hp share pages: ${rows.length} generated in ${OUT}/`);
+for (const r of rows) {
+  if (!r.image_url && !r.share_image_url)
+    console.warn(`WARNING ${r.section}/${r.lang} ${r.id}: no image_url — share preview falls back to the site logo`);
+  if (r.section === 'news')
+    console.log(`  news/${r.lang}: ${SITE}/handballplatform/share/${r.id}.html`);
+}
