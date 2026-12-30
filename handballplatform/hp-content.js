@@ -6,7 +6,7 @@
   var SUPABASE_URL = "https://ukhnlbqjmulasfvgiqgn.supabase.co";
   var PUBLISHABLE_KEY = "sb_publishable_nJDc_QBLF2IIr_we4PDJPQ_64YuLovu";
   var page = document.body.getAttribute("data-page");
-  var MATCH_ALLOW = /world championship|mundial|مونديال/i;
+  var MATCH_ALLOW = /world championship|mundial|مونديال|midar|grand 6/i;
   var ARAB_TEAMS = /egypt|tunisia|algeria|qatar|kuwait|bahrain|saudi|مصر|تونس|الجزائر|قطر|الكويت|البحرين|السعودية/i;
   if (!page || page === "home") return;
   var main = document.querySelector(".hp-main");
@@ -32,11 +32,11 @@
   };
 
   var DAYS = {
-    ar: { yesterday: "أمس", today: "اليوم", tomorrow: "بكرة", none: "لا توجد مباريات في هذا اليوم." },
-    en: { yesterday: "Yesterday", today: "Today", tomorrow: "Tomorrow", none: "No matches on this day." },
-    fr: { yesterday: "Hier", today: "Aujourd'hui", tomorrow: "Demain", none: "Aucun match ce jour-là." },
-    es: { yesterday: "Ayer", today: "Hoy", tomorrow: "Mañana", none: "No hay partidos este día." },
-    de: { yesterday: "Gestern", today: "Heute", tomorrow: "Morgen", none: "Keine Spiele an diesem Tag." }
+    ar: { yesterday: "أمس", today: "اليوم", tomorrow: "بكرة", upcoming: "قادمة", none: "لا توجد مباريات في هذا اليوم." },
+    en: { yesterday: "Yesterday", today: "Today", tomorrow: "Tomorrow", upcoming: "Upcoming", none: "No matches on this day." },
+    fr: { yesterday: "Hier", today: "Aujourd'hui", tomorrow: "Demain", upcoming: "À venir", none: "Aucun match ce jour-là." },
+    es: { yesterday: "Ayer", today: "Hoy", tomorrow: "Mañana", upcoming: "Próximos", none: "No hay partidos este día." },
+    de: { yesterday: "Gestern", today: "Heute", tomorrow: "Morgen", upcoming: "Kommende", none: "Keine Spiele an diesem Tag." }
   };
   var dayOffset = 0, allRows = [];
   function istanbulDay(offset) {
@@ -79,14 +79,19 @@
     var tabs = "", view = rows;
     if (page === "matches") {
       var d = DAYS[l] || DAYS.en;
-      tabs = '<div class="hp-day-tabs" role="tablist">' + [-1, 0, 1].map(function (o) {
-        var label = o < 0 ? d.yesterday : o > 0 ? d.tomorrow : d.today;
+      tabs = '<div class="hp-day-tabs" role="tablist">' + [-1, 0, 1, 2].map(function (o) {
+        var label = o < 0 ? d.yesterday : o === 1 ? d.tomorrow : o === 2 ? (d.upcoming || "Upcoming") : d.today;
         return '<button type="button" role="tab" data-hp-day="' + o + '"' +
           (o === dayOffset ? ' class="is-active" aria-selected="true"' : ' aria-selected="false"') +
           ">" + esc(label) + "</button>";
       }).join("") + "</div>";
-      var target = istanbulDay(dayOffset);
-      view = rows.filter(function (r) { return rowDay(r) === target; });
+      if (dayOffset === 2) {
+        var from = istanbulDay(2);
+        view = rows.filter(function (r) { var rd = rowDay(r); return rd && rd >= from; });
+      } else {
+        var target = istanbulDay(dayOffset);
+        view = rows.filter(function (r) { return rowDay(r) === target; });
+      }
       if (!view.length) { box.innerHTML = tabs + '<p class="hp-day-none">' + esc(d.none) + "</p>"; return; }
     } else if (!rows.length) { box.innerHTML = ""; return; }
     box.innerHTML = tabs + view.map(function (r) {
